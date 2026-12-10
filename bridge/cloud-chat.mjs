@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { win32 } from 'node:path'
 import { parseEnv } from 'node:util'
 import { desktopCommand } from './windows-desktop.mjs'
+import { creatorIntent } from './creator-workflows.mjs'
 
 const providers = [
   { name: 'Gemini', key: 'GEMINI_API_KEY', model: 'JARVIS_GEMINI_MODEL', defaultModel: 'gemini-4-hydrogen', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' },
@@ -16,12 +17,15 @@ export function loadCloudKeys(path = '.env.local', env = process.env) {
     if (error.code === 'ENOENT') return
     throw error
   }
-  // Only provider settings can be read from the file; never listening or
+  // Only provider and YouTube credentials can be read from the file; never listening or
   // desktop permissions. Shell environment takes precedence.
   for (const { key, model } of providers) {
     for (const name of [key, model]) {
       if (env[name] === undefined && typeof values[name] === 'string') env[name] = values[name]
     }
+  }
+  if (env.JARVIS_YOUTUBE_ACCESS_TOKEN === undefined && typeof values.JARVIS_YOUTUBE_ACCESS_TOKEN === 'string') {
+    env.JARVIS_YOUTUBE_ACCESS_TOKEN = values.JARVIS_YOUTUBE_ACCESS_TOKEN
   }
 }
 
@@ -147,7 +151,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop } = {}) {
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -166,9 +170,19 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
     const question = msg.text.trim().slice(0, 8000)
+    const workflow = creatorIntent(question)
     const local = desktopCommand(question)
     const app = localApp(question)
     try {
+      if (workflow) {
+        const { answer, panel } = workflows
+          ? await workflows(workflow, turn.signal)
+          : { answer: 'Open Start-JARVIS-Desktop.cmd to run creator workflows locally.' }
+        if (panel) emit({ type: 'panel', panel })
+        emit({ type: 'text', delta: answer })
+        emit({ type: 'done', text: answer, costUsd: null })
+        return
+      }
       if (local) {
         const { answer, panel } = desktop
           ? await desktop(local, turn.signal)

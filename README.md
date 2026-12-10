@@ -82,6 +82,49 @@ blocks scripts downloaded in a ZIP, use a Git checkout or review the helper
 and unblock that one file in Windows Properties. Do not disable your machine's
 execution policy.
 
+## Creator workflows
+
+Open `Start-JARVIS-Desktop.cmd`. These phrases run local workflows, without
+handing your computer or credentials to an AI model. Filenames and titles
+should be quoted when typed. Hinglish is also supported, for example:
+`"clip.mp4" ko 2 se 12 tak trim karke YouTube pe "Launch" naam se upload kar do`,
+`Lavrisez ke liye marketing plan bana do` and
+`lavish-demo naam ka Telegram bot bana do`.
+
+- **Trim and prepare a YouTube upload:**
+  `Trim "clip.mp4" from 2 to 12 and upload it to YouTube as "Lavrisez teaser"`.
+  Put the clip in your Windows Videos folder. FFmpeg makes a separate MP4;
+  then the HUD shows its filename, title, verified channel and private
+  visibility. Enter the one-time `Confirm upload` code shown on the HUD
+  only after checking. To skip editing, say
+  `Upload "clip.mp4" to YouTube as "Lavrisez teaser"`.
+  For safety this version handles only private MP4 uploads up to 32 MiB.
+  `Cancel upload` discards a pending preview. If an upload was interrupted,
+  check Studio before retrying, since the network may have completed it.
+- **Draft a creator pack:**
+  `Creator pack for a Lavrisez launch teaser aimed at streetwear buyers`.
+  This sends your brief, but not your files, to Gemini/Groq. JARVIS saves
+  titles, description, thumbnail notes, a short hook and a promotion plan
+  as Markdown under your local `JARVIS` folder. It does not post the drafts.
+- **Create and test a Telegram starter:**
+  `Build a Telegram bot named lavish-demo`.
+  JARVIS writes a dependency-free Node project with `/start`, `/help`
+  and `/ping`, then runs an offline test. It does not create a Telegram
+  account, connect a bot token, add custom features or deploy the project.
+
+Optional YouTube setup: enable the YouTube Data API for your Google project
+and authorize the intended channel with an OAuth **access token** covering
+`https://www.googleapis.com/auth/youtube.readonly` and
+`https://www.googleapis.com/auth/youtube.upload`. Put it in `.env.local` as
+`JARVIS_YOUTUBE_ACCESS_TOKEN`, restart, and never expose it in chat or in
+`VITE_` variables. This build does not perform Google sign-in or refresh the
+token; refresh it through your own OAuth setup when it expires.
+[Official OAuth guide](https://developers.google.com/youtube/v3/guides/authentication).
+
+Keep JARVIS connected and your machine awake while a task is running. This
+build does not run jobs after the computer sleeps, auto-publish to Instagram,
+create accounts, or purchase or provision hosting.
+
 ## Requirements (Claude Code mode)
 
 **In one line:** a Claude Code subscription, plus two free things every computer

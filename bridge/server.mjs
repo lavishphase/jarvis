@@ -17,6 +17,8 @@
 
 import { WebSocketServer } from 'ws'
 import { attachCloudChat, cloudMode, loadCloudKeys, makeCloudReply } from './cloud-chat.mjs'
+import { createCreatorWorkflows } from './creator-workflows.mjs'
+import { createYouTubePrivate } from './youtube-private.mjs'
 import { createDesktopControl, desktopAuthorized } from './windows-desktop.mjs'
 import { displayServer } from './panels.mjs'
 import { uiServer } from './ui.mjs'
@@ -1144,13 +1146,16 @@ wss.on('connection', (socket, request) => {
     // Only direct user phrases can launch allowlisted local apps. Never give
     // providers a shell, an MCP server, or access to local files.
     const localFace = /^http:\/\/(localhost|127\.0\.0\.1):5173$/.test(request.headers.origin ?? '')
+    const desktopEnabled = process.argv.includes('--desktop-control') && desktopAuthorized({
+      protocol: socket.protocol, token: process.env.JARVIS_DESKTOP_TOKEN,
+      origin: request.headers.origin, loopback: LOOPBACK,
+    })
     attachCloudChat(socket, {
       reply: cloudReply,
       allowApps: LOOPBACK && localFace && process.argv.includes('--local-apps'),
-      desktop: createDesktopControl({ enabled: process.argv.includes('--desktop-control') && desktopAuthorized({
-        protocol: socket.protocol, token: process.env.JARVIS_DESKTOP_TOKEN,
-        origin: request.headers.origin, loopback: LOOPBACK,
-      }) }),
+      desktop: createDesktopControl({ enabled: desktopEnabled }),
+      workflows: createCreatorWorkflows({ enabled: desktopEnabled, reply: cloudReply,
+        youtube: createYouTubePrivate({ token: process.env.JARVIS_YOUTUBE_ACCESS_TOKEN }) }),
     })
     return
   }
