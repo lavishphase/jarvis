@@ -139,6 +139,11 @@ export function decideTool(name, allowWrites = false) {
     // a write and would hold the whole surface back behind allowWrites.
     if (server === 'jarvis' || server === 'jarvis_ui') return true
 
+    // A single purpose-built export tool. It accepts text and a filename only,
+    // and its handler confines output to workspace/summaries with no overwrite.
+    // This is deliberately narrower than enabling general Write access.
+    if (server === 'jarvis_summaries') return mcpToolOf(name) === 'save_summary'
+
     // The browser server gates itself, at construction: chromeServer() only
     // builds the acting tools — click, type, form input, close tab — when
     // allowWrites is set, so anything that reaches here at all is something
