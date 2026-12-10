@@ -11,6 +11,7 @@
  */
 
 import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import process from 'node:process'
 import { cpSync, existsSync, mkdirSync } from 'node:fs'
 
@@ -45,7 +46,8 @@ function vendorWasm() {
 }
 
 const writes = process.argv.includes('--writes')
-const localApps = process.argv.includes('--local-apps')
+const desktopControl = process.argv.includes('--desktop-control')
+const localApps = desktopControl || process.argv.includes('--local-apps')
 
 // A dim label per process, so the interleaved logs stay readable.
 const paint = (tag, colour) => (line) =>
@@ -107,7 +109,12 @@ process.on('SIGTERM', () => shutdown(0))
  */
 const port = process.env.PORT
 const bridgeEnv = writes ? { JARVIS_ALLOW_WRITES: '1' } : {}
-if (process.argv.includes('--cloud')) bridgeEnv.JARVIS_BACKEND = 'cloud'
+if (desktopControl || process.argv.includes('--cloud')) bridgeEnv.JARVIS_BACKEND = 'cloud'
+const desktopToken = desktopControl ? randomBytes(24).toString('hex') : ''
+if (desktopControl) {
+  bridgeEnv.JARVIS_BRIDGE_HOST = '127.0.0.1'
+  bridgeEnv.JARVIS_DESKTOP_TOKEN = desktopToken
+}
 if (port) {
   bridgeEnv.JARVIS_ALLOWED_ORIGINS = `http://localhost:${port},http://127.0.0.1:${port}`
   console.log(`  serving the face on port ${port}; the bridge will accept it.\n`)
@@ -119,10 +126,11 @@ console.log('\nJ.A.R.V.I.S. starting — the brain and the face.\n')
 run('bridge', process.execPath, [
   'bridge/server.mjs',
   ...(localApps ? ['--local-apps'] : []),
+  ...(desktopControl ? ['--desktop-control'] : []),
 ], '36', bridgeEnv)
 // npm is a shell script on most systems; call the vite binary directly so we do
 // not need shell:true (which would break the argument handling above).
-run('face', process.execPath, ['node_modules/vite/bin/vite.js', ...(localApps ? ['--host', 'localhost', '--port', '5173', '--strictPort'] : []), ...(process.argv.includes('--open') ? ['--open'] : [])], '35', {})
+run('face', process.execPath, ['node_modules/vite/bin/vite.js', ...(localApps ? ['--host', 'localhost', '--port', '5173', '--strictPort'] : []), ...(process.argv.includes('--open') ? ['--open'] : [])], '35', { VITE_JARVIS_DESKTOP_TOKEN: desktopToken })
 
 console.log(
   '\nWhen it says the dev server is ready, open the URL it prints in Chrome,\n' +

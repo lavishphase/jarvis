@@ -44,6 +44,44 @@ Say or type **open calculator**, **open notepad**, or **open file explorer**.
 Linux supports the matching GNOME apps if installed. Only these exact user
 commands are accepted; the AI cannot start apps or run shell commands.
 
+## Windows desktop controls (opt-in)
+
+Double-click `Start-JARVIS-Desktop.cmd` rather than the normal launcher.
+Use native Windows, not WSL; run as your normal user. The blue HUD and the
+Gemini/Groq setup are unchanged. Start each explicit local command with
+**desktop**; say it or enter it in the HUD:
+
+- `desktop windows` lists open windows in a private HUD panel.
+- `desktop select 2` binds input to window 2 from that list.
+- `desktop focus` switches to the selected window when Windows permits it.
+- `desktop type Hello from JARVIS` types literal text without submitting it.
+- `desktop press tab`, `desktop press enter`, `desktop press ctrl+l`,
+  `desktop press ctrl+t`, and `desktop press ctrl+tab` work in the selected window.
+- `desktop move 120 80`, `desktop click 120 80`,
+  `desktop right click 120 80`, and `desktop double click 120 80` use coordinates
+  relative to the top-left of the window's content area.
+- `desktop scroll down 3` scrolls when the pointer is inside that window.
+- `desktop screenshot` saves a PNG of the desktop in
+  `%LOCALAPPDATA%\JARVIS\Screenshots` without uploading it.
+- With [FFmpeg](https://ffmpeg.org/download.html) installed on your PATH, put a
+  source video straight in your Windows Videos folder. Enter
+  `desktop trim video "clip.mp4" from 0 to 15` (seconds) to make a new MP4.
+  The output is saved in a new folder under Videos; the original stays untouched.
+  This does not upload anything or attempt a full editing timeline.
+- `desktop release` clears the selected window. Exit JARVIS to disable control.
+
+This mode only accepts these direct commands on the local HUD. A cloud model,
+web page, or AI-generated response cannot issue them. Window titles, desktop
+command payloads and screenshots are not sent to Gemini or Groq. Browser voice
+recognition, if used, has its own privacy settings; type sensitive local
+commands rather than dictating them. Elevated windows, the lock screen, and
+input when Windows refuses to focus the target are not supported. This is
+manual desktop control, not an autonomous agent that reads and acts on your
+screen. It uses the built-in Windows PowerShell helper; if execution policy
+blocks scripts downloaded in a ZIP, use a Git checkout or review the helper
+and unblock that one file in Windows Properties. Do not disable your machine's
+execution policy.
+
 ## Requirements (Claude Code mode)
 
 **In one line:** a Claude Code subscription, plus two free things every computer

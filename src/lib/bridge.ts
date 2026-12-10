@@ -218,7 +218,12 @@ function connect(): Promise<WebSocket> {
   firstReady = deferred()
 
   connecting = new Promise<WebSocket>((resolve, reject) => {
-    const ws = new WebSocket(BRIDGE_WS_URL)
+    const endpoint = new URL(BRIDGE_WS_URL, window.location.href)
+    const token = import.meta.env.VITE_JARVIS_DESKTOP_TOKEN
+    const local = endpoint.protocol === 'ws:' && ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname)
+    const ws = local && /^[a-f0-9]{48}$/.test(token ?? '')
+      ? new WebSocket(BRIDGE_WS_URL, 'jarvis-desktop.' + token)
+      : new WebSocket(BRIDGE_WS_URL)
     let settled = false
 
     /**

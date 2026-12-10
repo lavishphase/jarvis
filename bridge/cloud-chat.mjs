@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { win32 } from 'node:path'
 import { parseEnv } from 'node:util'
+import { desktopCommand } from './windows-desktop.mjs'
 
 const providers = [
   { name: 'Gemini', key: 'GEMINI_API_KEY', model: 'JARVIS_GEMINI_MODEL', defaultModel: 'gemini-4-hydrogen', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' },
@@ -146,7 +147,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp } = {}) {
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -165,8 +166,18 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
     const question = msg.text.trim().slice(0, 8000)
+    const local = desktopCommand(question)
     const app = localApp(question)
     try {
+      if (local) {
+        const { answer, panel } = desktop
+          ? await desktop(local, turn.signal)
+          : { answer: 'Desktop control is off. Open Start-JARVIS-Desktop.cmd to enable it.' }
+        if (panel) emit({ type: 'panel', panel })
+        emit({ type: 'text', delta: answer })
+        emit({ type: 'done', text: answer, costUsd: null })
+        return
+      }
       if (app) {
         let answer = 'App launch is off. Restart JARVIS with --local-apps to enable it.'
         if (allowApps) {
