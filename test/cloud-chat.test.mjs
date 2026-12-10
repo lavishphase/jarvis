@@ -187,3 +187,30 @@ test('footage commands stay in the opt-in desktop workflow and do not reach a mo
     assert.match(frames[0].text,enabled ? /Quiet interval report/ : /Start-JARVIS-Desktop/)
   }
 })
+
+test('document requests and results are not sent to cloud providers or retained in model history', async () => {
+  for (const enabled of [false, true]) {
+    const {socket,ask} = fakeSocket()
+    const results = []
+    const calls = []
+    socket.on('frame', frame => results.push(frame))
+    attachCloudChat(socket, {
+      reply: async (messages) => {
+        calls.push(messages.map(m => m.content))
+        return {answer:'Hello', provider:'test'}
+      },
+      localDocuments: enabled ? async (request) => {
+        assert.deepEqual(request, {op:'preview',name:'private.md'})
+        return {answer:'Preview ready',panel:{title:'LOCAL',html:'private contents'}}
+      } : undefined,
+    })
+    ask('doc','docs preview "private.md"')
+    await new Promise(setImmediate)
+    assert.equal(results.some(f => f.type === 'panel'), enabled)
+    assert.match(results.find(f => f.type === 'done').text, enabled ? /Preview ready/ : /Desktop/)
+    assert.deepEqual(calls, [])
+    ask('ordinary','Hi there')
+    await new Promise(setImmediate)
+    assert.deepEqual(calls, [['Hi there']])
+  }
+})

@@ -24,14 +24,14 @@ store plan, compute, internet or hardware is free or unlimited.
 | 14. Marketing | SEO, campaign and creator drafts; supported vidIQ research is credit-reviewed. No ad purchase, spam or viral-growth promises. |
 | 15. E-commerce | Local INR order CSV audit. No live Shopify/WooCommerce, supplier payment, order fulfillment or account connection. |
 | 16. Business finance | CSV receipts, costs, refunds, recorded contribution and open balances. No taxes, accounting advice, transfers or financial automation. |
-| 17. Research | Bounded static public sources, notes and source-aware drafts. No browser session scraping or broad always-on research. |
+| 17. Research | Bounded static public sources, notes and source-aware drafts. Opt-in local TXT/MD/PDF preview, literal search and counts, with Ollama-only excerpt summaries. No browser session scraping or broad always-on research. |
 | 18. Productivity | Draft local Markdown study notes, outlines, reports or email text. Personal Desk adds persistent notes, tasks, goals, due-date briefing and daily counts. Local flashcards support self-rated spaced review, exact-match practice and time-boxed study plans. No push reminders, email sending or full Office suite. |
 | 19. Multi-agent | Bounded planner selects up to six allowlisted steps. No independent autonomous agents or execution of model-generated commands. |
 | 20. Automation | One review, local background jobs, cancellation and checkpoints. No arbitrary persistent scheduling, restart replay or automatic retry. |
 | 21. Devices | Windows desktop is the supported native target. Linux CI covers shared build/tests; no iPhone, smartwatch or remote control service. |
 | 22. Security | Loopback desktop handshake, source-file guards, bounded web reads and scoped confirmations. Local desk deletion by exact entry ID; no encrypted vault or offensive/security-testing automation. |
 | 23. Interface | Original blue HUD, voice interface and task panels. No replacement theme or system-wide overlay introduced. |
-| 24. Free/offline | An installed Ollama model can run text and local tasks without cloud chat API credits. Web tools and publishing are disabled in this mode. External free tiers are limited. |
+| 24. Free/offline | An installed Ollama model can run text and local tasks without cloud chat API credits, including local document excerpt summaries. Web tools and publishing are disabled in this mode. External free tiers are limited. |
 | 25. Ultimate mode | One natural-language request can combine approved supported actions. There is no unrestricted or privilege-elevated mode. |
 
 Priorities for later work: improve local-model planning quality and documentation,
