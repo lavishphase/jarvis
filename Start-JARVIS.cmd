@@ -22,5 +22,9 @@ if not exist ".env.local" if not defined GEMINI_API_KEY if not defined GROQ_API_
   echo Press a key here once you have saved the file.
   pause >nul
 )
-call npm start -- --cloud --local-apps --open
+if /I "%~1"=="--desktop-control" (
+  call npm start -- --cloud --desktop-control --open
+) else (
+  call npm start -- --cloud --local-apps --open
+)
 pause

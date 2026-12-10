@@ -17,6 +17,7 @@
 
 import { WebSocketServer } from 'ws'
 import { attachCloudChat, cloudMode, loadCloudKeys, makeCloudReply } from './cloud-chat.mjs'
+import { createDesktopControl, desktopAuthorized } from './windows-desktop.mjs'
 import { displayServer } from './panels.mjs'
 import { uiServer } from './ui.mjs'
 import { chromeAvailable, chromeServer } from './chrome.mjs'
@@ -1146,6 +1147,10 @@ wss.on('connection', (socket, request) => {
     attachCloudChat(socket, {
       reply: cloudReply,
       allowApps: LOOPBACK && localFace && process.argv.includes('--local-apps'),
+      desktop: createDesktopControl({ enabled: process.argv.includes('--desktop-control') && desktopAuthorized({
+        protocol: socket.protocol, token: process.env.JARVIS_DESKTOP_TOKEN,
+        origin: request.headers.origin, loopback: LOOPBACK,
+      }) }),
     })
     return
   }
