@@ -5,6 +5,7 @@ import { parseEnv } from 'node:util'
 import { desktopCommand } from './windows-desktop.mjs'
 import { creatorIntent } from './creator-workflows.mjs'
 import { editIntent } from './edit-queue.mjs'
+import { appIntent } from './windows-apps.mjs'
 
 const providers = [
   { name: 'Gemini', key: 'GEMINI_API_KEY', model: 'JARVIS_GEMINI_MODEL', defaultModel: 'gemini-4-hydrogen', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' },
@@ -152,7 +153,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor } = {}) {
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -175,6 +176,7 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const workflow = creatorIntent(question)
     const local = desktopCommand(question)
     const app = localApp(question)
+    const installed = app ? null : appIntent(question)
     try {
       if (edit) {
         const { answer, panel } = editor
@@ -211,6 +213,15 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
         }
         emit({ type: 'text', delta: answer })
         emit({ type: 'done', text: answer, costUsd: null })
+        return
+      }
+      if (installed) {
+        const { answer, panel } = windowsApps
+          ? await windowsApps(installed, turn.signal)
+          : { answer: 'Open Start-JARVIS-Desktop.cmd to use installed-app commands.' }
+        if (panel) emit({ type:'panel',panel })
+        emit({ type:'text',delta:answer })
+        emit({ type:'done',text:answer,costUsd:null })
         return
       }
       const user = { role: 'user', content: question }

@@ -82,6 +82,21 @@ blocks scripts downloaded in a ZIP, use a Git checkout or review the helper
 and unblock that one file in Windows Properties. Do not disable your machine's
 execution policy.
 
+## Find and open installed Windows apps
+
+From `Start-JARVIS-Desktop.cmd`, say **Show installed apps**, **Find app Excel**,
+**Open Google Chrome**, or **VS Code kholo**. An exact known app opens directly.
+For ambiguous matches, pick the number on the HUD: **Open app 2**. Close or
+rename an app and the next search re-reads the active user's Start menu.
+
+JARVIS uses the Windows Start-menu app catalog ([Microsoft reference](https://learn.microsoft.com/en-us/windows/configuration/store/find-aumid)).
+An application that is not registered there (for example, some portable EXEs)
+does not show up. JARVIS does not install missing apps, run supplied executable
+paths, or grant access to any online account. App names never go to the model.
+Opening a program is not the same as integrating with its API or signing into
+its accounts. For already-open windows, the existing **desktop windows**,
+**desktop select** and keyboard/mouse commands still work.
+
 ## Multi-clip video editor
 
 Open `Start-JARVIS-Desktop.cmd` with a full [FFmpeg](https://ffmpeg.org/download.html)
