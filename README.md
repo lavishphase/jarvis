@@ -388,7 +388,7 @@ and Claude Code on that computer, complete `claude` login, then use the Quick
 start steps above. Chrome or Edge is recommended for microphone and WebGL
 support.
 
-Some integrations are platform-specific: Android control needs its Android
+Completed PDF and document summaries are also exported automatically as UTF-8 `.txt` files under the local JARVIS workspace's `summaries/` folder. This export is a dedicated, filename-only tool; it does not enable unrestricted filesystem writes.\n\nSome integrations are platform-specific: Android control needs its Android
 tools, and Chrome automation needs the supported Chrome extension/native
 messaging setup. A browser tab opened on another device does not automatically
 gain control of the computer running the bridge. Keep the bridge bound to
