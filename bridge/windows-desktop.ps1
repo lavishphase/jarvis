@@ -139,8 +139,8 @@ public static class JarvisDesktop {
 function Write-Result($Result) { $Result | ConvertTo-Json -Depth 6 -Compress }
 
 try {
-    $raw = [Console]::In.ReadToEnd()
-    if ($raw.Length -gt 16000) { throw 'Request too large.' }
+    $raw = [Console]::In.ReadLine()
+    if ([string]::IsNullOrWhiteSpace($raw) -or $raw.Length -gt 16000) { throw 'Request too large.' }
     $req = $raw | ConvertFrom-Json
     if ($req.op -eq 'check') { Write-Result @{ok=$true}; exit 0 }
 

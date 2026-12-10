@@ -51,7 +51,7 @@ export function runWindowsDesktop(command, signal, start = spawn) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
     /^(path|pathext|systemroot|windir|userprofile|appdata|localappdata|programdata|temp|tmp|home|systemdrive|username|userdomain)$/i.test(name)))
   return new Promise((resolve, reject) => {
-    const controller = AbortSignal.any([signal, AbortSignal.timeout(15_000)])
+    const controller = AbortSignal.any([signal, AbortSignal.timeout(45_000)])
     const job = start(exe, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned', '-File', helper], {
       shell: false, windowsHide: true, env, signal: controller,
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -71,7 +71,7 @@ export function runWindowsDesktop(command, signal, start = spawn) {
       try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/, ''))) }
       catch { reject(new Error('Desktop helper returned no result.')) }
     })
-    job.stdin.end(JSON.stringify(command), 'utf8')
+    job.stdin.end(JSON.stringify(command) + '\n', 'utf8')
   })
 }
 
