@@ -794,6 +794,20 @@ key, or network request for these commands. For example:
    leaves it due today. `study stats Business Law` shows the next review date.
 5. `study plan 30 Business Law` splits 30 minutes between recall, study and recap.
 
+To make up to 20 flashcards from one saved note, write one term and definition
+per line, or separate pairs with a spaced `||` in the HUD text field:
+
+```text
+desk note add: Bailment :: Delivery of goods for a purpose || Which section defines pledge? :: Section 172
+study from note NOTE_ID: Business Law
+study next Business Law
+```
+
+Use the ID shown when saving the note (or run `desk list note`). A term becomes a
+definition question; a line ending its prompt with a question mark uses that
+question as written. The importer doesn't invent answers or overwrite cards.
+Malformed notes or batches that exceed deck capacity save nothing.
+
 Cards are stored in the same local Personal Desk file as notes, tasks and
 goals. Existing desk files are preserved. Review dates use the computer's
 local calendar. This does not schedule push notifications or grade written

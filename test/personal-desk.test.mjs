@@ -83,10 +83,17 @@ test('HUD only routes desk commands to the authenticated desktop path; never for
   assert.match((await local('study add: Exam | Secret question | Secret answer')).text, /Flashcard saved locally/)
   assert.doesNotMatch((await local('study next Exam')).text, /Secret answer/)
   assert.match((await connect()('study next Exam')).text, /Start-JARVIS-Desktop/)
+  const saved = await local('desk note add: निजी शब्द :: Private definition || Private question? :: Hidden answer')
+  const noteId = saved.text.match(/\[([0-9a-f]{8})\]/)[1]
+  const cmd = 'study from note ' + noteId + ': Private'
+  assert.match((await connect()(cmd)).text, /Start-JARVIS-Desktop/)
+  assert.match((await local(cmd)).text, /saved locally: 2/)
+  assert.match((await local('study next Private')).text, /निजी शब्द/)
+  assert.doesNotMatch((await local('study next Private')).text, /Private definition|Hidden answer/)
   assert.equal((await local('Say hello')).text, 'Chat reply')
   assert.match((await connect()('desk list note')).text, /Start-JARVIS-Desktop/)
   assert.equal(sent.length, 1)
-  assert.doesNotMatch(JSON.stringify(sent), /Local only preference|Secret answer/)
+  assert.doesNotMatch(JSON.stringify(sent), /Local only preference|Secret answer|Private definition|Hidden answer/)
 })
 
 test('study commands preserve old desk records and persist private questions and spaced reviews', async (t) => {
@@ -141,4 +148,29 @@ test('study quiz selects local topic cards and scores exact matches without chan
   assert.equal(await readFile(join(root,'desk.json'),'utf8'),stored)
   assert.match(await ask('study quiz 2 Maths'),/Unrelated/)
   assert.match(await ask('study quiz stop'),/Quiz stopped/)
+})
+
+
+test('note-to-card import is atomic, deduplicated, and survives bridge restart', async t => {
+  const cfg = await fixture(t)
+  let desk = createPersonalDesk(cfg)
+  const bad = idFrom(await desk('note add: Valid :: Answer\nMissing delimiter'))
+  const before = await readFile(join(cfg.root,'desk.json'), 'utf8')
+  assert.match((await desk('study from note ' + bad + ': Exam')).answer, /row 2.*No cards were saved/)
+  assert.equal(await readFile(join(cfg.root,'desk.json'), 'utf8'), before)
+  const task = idFrom(await desk('todo add: Term :: Answer'))
+  assert.match((await desk('study from note ' + task + ': Exam')).answer, /No note/)
+  const note = idFrom(await desk('note add: Pledge :: Security\r\nPLEDGE :: Ignore this duplicate\nWhat section? :: 172'))
+  const cmd = 'study from note ' + note.toUpperCase() + ': Exam'
+  assert.equal(personalDeskIntent('Jarvis, ' + cmd), cmd)
+  assert.match((await desk(cmd)).answer, /saved locally: 2 .*Duplicates skipped: 1/)
+  desk = createPersonalDesk(cfg)
+  assert.match((await desk('study from note ' + note + ': eXAM')).answer, /saved locally: 0 .*Duplicates skipped: 3/)
+  assert.match((await desk('study stats Exam')).answer, /Flashcards: 2 .*Due: 2/)
+  const stored = JSON.parse(await readFile(join(cfg.root, 'desk.json'), 'utf8'))
+  assert.deepEqual(stored.cards.map(card => [card.question, card.answer]), [
+    ['What does this mean? Pledge', 'Security'],
+    ['What section?', '172'],
+  ])
+  assert.match((await desk('show ' + note)).answer, /Ignore this duplicate/)
 })
