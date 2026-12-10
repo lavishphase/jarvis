@@ -109,6 +109,11 @@ process.on('SIGTERM', () => shutdown(0))
  */
 const port = process.env.PORT
 const bridgeEnv = writes ? { JARVIS_ALLOW_WRITES: '1' } : {}
+const offline=process.env.JARVIS_LOCAL_ONLY==='1'
+const faceEnv=offline?{
+  VITE_BACKEND:'bridge',VITE_BRIDGE_URL:'ws://localhost:'+(process.env.JARVIS_BRIDGE_PORT??'8787'),
+  VITE_USE_ELEVENLABS:'false',VITE_TTS_ENGINE:'system',VITE_ANTHROPIC_API_KEY:'',VITE_ELEVENLABS_API_KEY:'',
+}:{}
 if (desktopControl || process.argv.includes('--cloud')) bridgeEnv.JARVIS_BACKEND = 'cloud'
 const desktopToken = desktopControl ? randomBytes(24).toString('hex') : ''
 if (desktopControl) {
@@ -130,7 +135,7 @@ run('bridge', process.execPath, [
 ], '36', bridgeEnv)
 // npm is a shell script on most systems; call the vite binary directly so we do
 // not need shell:true (which would break the argument handling above).
-run('face', process.execPath, ['node_modules/vite/bin/vite.js', ...(localApps ? ['--host', 'localhost', '--port', '5173', '--strictPort'] : []), ...(process.argv.includes('--open') ? ['--open'] : [])], '35', { VITE_JARVIS_DESKTOP_TOKEN: desktopToken })
+run('face', process.execPath, ['node_modules/vite/bin/vite.js', ...(localApps ? ['--host', 'localhost', '--port', '5173', '--strictPort'] : []), ...(process.argv.includes('--open') ? ['--open'] : [])], '35', { ...faceEnv,VITE_JARVIS_DESKTOP_TOKEN: desktopToken })
 
 console.log(
   '\nWhen it says the dev server is ready, open the URL it prints in Chrome,\n' +

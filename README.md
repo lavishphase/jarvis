@@ -290,6 +290,55 @@ publish content or change metadata. Use the separate approved publishing flow
 if needed. Research and experiments can inform creative decisions; neither
 is a guarantee of virality.
 
+## Natural-language tasks and public website notes
+
+Start `Start-JARVIS-Desktop.cmd` and prefix multi-step work with **Jarvis,**
+or **Kaam karo:**. Example:
+`Jarvis, read https://example.com and write a one-page summary in Hinglish`.
+Review the steps on the HUD and enter the displayed `Task confirm 123456`.
+One approval runs the supported sequence, not a fresh prompt per step.
+`Task status TASK_ID` checks progress; `Task cancel` stops remaining
+steps. Finished outputs and a checkpoint stay under **JARVIS** in your home
+folder. JARVIS must stay running; it doesn't resume unfinished jobs on restart.
+
+Supported planned steps: open a named Windows app or a supplied public
+website, read a public page, read an explicitly named plain text file, write
+a Markdown draft using approved sources, render an animated text Reel,
+or audit a named store CSV. Use `Task inbox` to create the safe folder for
+`.txt` or `.md` inputs. In cloud mode the review identifies which input
+text goes to Gemini/Groq for a draft. Never put secrets into task inputs.
+Drafts, reports and videos are not posted or sent by the task planner.
+
+For a single action, say `Chrome kholo`, `youtube.com kholo` or
+`read website https://example.com`. A public website read is a text-only
+GET, without a signed-in browser, cookies, or scripts. Bare common domains
+are upgraded to HTTPS; links with queries, secret tokens, credentials or
+private/numeric hosts are not supported. Sites may refuse the read or may
+need JavaScript that this reader does not run. Browser opening uses your
+default Windows browser, not access to your user session.
+
+## Offline text and local tasks
+
+[Install and run Ollama](https://docs.ollama.com/) locally. For strict local
+operation, [disable Ollama's cloud features](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features)
+in the daemon before you start it (e.g. set `OLLAMA_NO_CLOUD=1` before
+`ollama serve`) and use a local model. Install an appropriate tag on your
+own machine once, for example `ollama pull qwen3:4b`; use a smaller local
+model if your laptop needs it. To choose a different installed model, set
+`JARVIS_OLLAMA_MODEL` in your local environment or `.env.local`.
+Check each model's licensing if you plan commercial distribution.
+
+Double-click **Start-JARVIS-Offline.cmd** and use typed requests.
+The assistant talks only to the fixed loopback Ollama endpoint, never
+falls back to Gemini, Groq or Claude, and blocks its online website/media,
+publishing, vidIQ and external speech routes in this mode. This is not an
+OS firewall: other apps and browser speech or network-backed voices may
+use the internet. Initial app/model downloads need a connection. Speed
+and plan quality depend on the model and hardware.
+
+See the [Ultimate roadmap](docs/ULTIMATE-ROADMAP.md) for shipped boundaries
+and the remaining wishlist areas.
+
 ## Requirements (Claude Code mode)
 
 **In one line:** a Claude Code subscription, plus two free things every computer
