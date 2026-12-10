@@ -4,6 +4,7 @@ import { win32 } from 'node:path'
 import { parseEnv } from 'node:util'
 import { desktopCommand } from './windows-desktop.mjs'
 import { creatorIntent } from './creator-workflows.mjs'
+import { editIntent } from './edit-queue.mjs'
 
 const providers = [
   { name: 'Gemini', key: 'GEMINI_API_KEY', model: 'JARVIS_GEMINI_MODEL', defaultModel: 'gemini-4-hydrogen', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' },
@@ -151,7 +152,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows } = {}) {
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -170,10 +171,20 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
     const question = msg.text.trim().slice(0, 8000)
+    const edit = editIntent(question)
     const workflow = creatorIntent(question)
     const local = desktopCommand(question)
     const app = localApp(question)
     try {
+      if (edit) {
+        const { answer, panel } = editor
+          ? editor.handle(edit)
+          : { answer: 'Open Start-JARVIS-Desktop.cmd to edit videos locally.' }
+        if (panel) emit({ type: 'panel', panel })
+        emit({ type: 'text', delta: answer })
+        emit({ type: 'done', text: answer, costUsd: null })
+        return
+      }
       if (workflow) {
         const { answer, panel } = workflows
           ? await workflows(workflow, turn.signal)

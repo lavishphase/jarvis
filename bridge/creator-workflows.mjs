@@ -30,6 +30,9 @@ export function creatorIntent(text) {
     }
     return { op: 'upload-help' }
   }
+  const exported = /^upload edit ([a-f0-9]{8}) to youtube as "([^"]+)"[.!]?$/i.exec(text)
+  if (exported) return cleanTitle(exported[2])
+    ? { op:'prepare', editId:exported[1].toLowerCase(), title:exported[2] } : { op:'upload-help' }
   const upload = /^upload "([^"]+)" to youtube as "([^"]+)"[.!]?$/i.exec(text) ??
     /^"([^"]+)" youtube (?:pe|par) "([^"]+)" naam se upload (?:kar do|kr de)[.!]?$/i.exec(text)
   if (upload) return fileName(upload[1]) && cleanTitle(upload[2])
@@ -45,7 +48,7 @@ export function creatorIntent(text) {
 }
 
 export function createCreatorWorkflows({ enabled = false, youtube, reply, videoRoot = join(homedir(), 'Videos'),
-  draftRoot = join(homedir(), 'JARVIS'), trim = trimVideo, inspect = inspectUploadFile, buildBot = buildStarterBot,
+  draftRoot = join(homedir(), 'JARVIS'), trim = trimVideo, inspect = inspectUploadFile, buildBot = buildStarterBot, editOutput,
   now = Date.now, makeCode = () => String(randomInt(100000, 1000000)) } = {}) {
   let pending
   let sequence = 0
@@ -75,7 +78,8 @@ export function createCreatorWorkflows({ enabled = false, youtube, reply, videoR
       const generation = ++sequence
       pending = undefined
       const channel = await youtube.channel(signal)
-      let input = join(videoRoot, intent.name)
+      let input = intent.editId ? editOutput?.(intent.editId) : join(videoRoot, intent.name)
+      if (!input) throw new Error('Export the finished edit first, then use its edit ID.')
       if (intent.trim) {
         const edited = await trim(intent.trim, signal, { root: videoRoot })
         if (!edited.ok) throw new Error('The edit did not finish. Check the video filename, trim range and FFmpeg installation.')

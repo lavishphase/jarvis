@@ -82,6 +82,40 @@ blocks scripts downloaded in a ZIP, use a Git checkout or review the helper
 and unblock that one file in Windows Properties. Do not disable your machine's
 execution policy.
 
+## Multi-clip video editor
+
+Open `Start-JARVIS-Desktop.cmd` with a full [FFmpeg](https://ffmpeg.org/download.html)
+build (ffmpeg, ffprobe, libx264 and libass) on your Windows PATH. Put up to
+eight footage files in a project folder inside your Windows **Videos** folder
+(e.g. `Videos\Lavrisez`). Name the clips `01-intro.mp4`, `02-product.mp4`
+and so on to set their order. MP4, MOV, MKV and WebM are supported.
+
+- **One-step final:** `Edit project "Lavrisez" into a 15-second Short`.
+  You can also say `"Lavrisez" ka 15-second Short bana do`.
+- **Preview first:** `Preview project "Lavrisez" as a 15-second Short`, then
+  `Export edit EDIT_ID` for the final MP4. The job ID and results appear on
+  the HUD. Say `Edit jobs`, `Status edit EDIT_ID` or `Cancel edit EDIT_ID`.
+- Short, Reel, landscape video and square video are supported, from 6–90
+  seconds. Add **cinematic**, **dynamic** (default) or **clean** to choose the
+  treatment. If the supplied footage is shorter, the output is shorter.
+- Optional project assets: `music.mp3` (or `music.wav` / `music.m4a`),
+  `logo.png`, `captions.srt`, and `edit.json`. The SRT timestamps apply to
+  the finished timeline. With no SRT the editor does not transcribe speech.
+  An optional edit.json can provide `hook`, `endCard`, `brand`, a filename
+  `order` array, `transition: "cuts"` or `fit: "contain"`.
+  The default adds titles, motion in the dynamic/cinematic presets, grading,
+  transitions and audio balancing. Music ducks under clip audio if supplied.
+- Files are written to a new `JARVIS-montage-*` folder under Videos. Source
+  media stays untouched. A JSON report lists the cuts and output dimensions.
+  Renders run locally in the background while JARVIS and Windows stay on;
+  job IDs are held in memory, but output files survive a restart.
+- To prepare a private upload of a finished render, say
+  `Upload edit EDIT_ID to YouTube as "My title"`. The separate OAuth and
+  upload confirmation requirements below still apply.
+
+The edit uses a template and your clip order rather than analyzing what
+happens in each clip. It is not a full interactive video-editing timeline.
+
 ## Creator workflows
 
 Open `Start-JARVIS-Desktop.cmd`. These phrases run local workflows, without
