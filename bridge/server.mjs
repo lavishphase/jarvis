@@ -18,6 +18,7 @@
 import { WebSocketServer } from 'ws'
 import { attachCloudChat, cloudMode, loadCloudKeys, makeCloudReply } from './cloud-chat.mjs'
 import { createCreatorWorkflows } from './creator-workflows.mjs'
+import { createEditQueue } from './edit-queue.mjs'
 import { createYouTubePrivate } from './youtube-private.mjs'
 import { createDesktopControl, desktopAuthorized } from './windows-desktop.mjs'
 import { displayServer } from './panels.mjs'
@@ -1140,6 +1141,7 @@ const RESULT_FAILURES = {
   default: 'The turn ended without an answer.',
 }
 
+const mediaEditor = createEditQueue()
 wss.on('connection', (socket, request) => {
   if (CLOUD) {
     socket.send(JSON.stringify({ type: 'ready', servers: [] }))
@@ -1150,11 +1152,18 @@ wss.on('connection', (socket, request) => {
       protocol: socket.protocol, token: process.env.JARVIS_DESKTOP_TOKEN,
       origin: request.headers.origin, loopback: LOOPBACK,
     })
+    if (desktopEnabled) {
+      const unsubscribe = mediaEditor.subscribe((panel) => {
+        if (socket.readyState === socket.OPEN) socket.send(JSON.stringify({ type: 'panel', panel }))
+      })
+      socket.once('close', unsubscribe)
+    }
     attachCloudChat(socket, {
       reply: cloudReply,
       allowApps: LOOPBACK && localFace && process.argv.includes('--local-apps'),
       desktop: createDesktopControl({ enabled: desktopEnabled }),
-      workflows: createCreatorWorkflows({ enabled: desktopEnabled, reply: cloudReply,
+      editor: desktopEnabled ? mediaEditor : undefined,
+      workflows: createCreatorWorkflows({ enabled: desktopEnabled, reply: cloudReply, editOutput: mediaEditor.output,
         youtube: createYouTubePrivate({ token: process.env.JARVIS_YOUTUBE_ACCESS_TOKEN }) }),
     })
     return
