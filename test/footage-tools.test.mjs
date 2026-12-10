@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { promisify } from 'node:util'
-import { normalizeSubtitleDraft } from '../bridge/footage-captions.mjs'
+import { decodeSubtitleUtf8, normalizeSubtitleDraft } from '../bridge/footage-captions.mjs'
 import { createFootageTools, footageIntent, footageMarkers } from '../bridge/footage-tools.mjs'
 
 const ff = (bin,args) => execFileSync(bin,args,{stdio:['ignore','pipe','pipe'],timeout:15000})
@@ -172,4 +172,11 @@ test('caption drafts reject invalid cue timestamps and make style markup inert',
   assert.throws(() => normalizeSubtitleDraft('1\n00:00:00,100 --> 00:01:00,000\nx',3),/timestamp/)
   const draft = normalizeSubtitleDraft('1\n00:00:00,100 --> 00:00:01,000\n<b>test</b> {x}',2)
   assert.doesNotMatch(draft.srt.split('\n')[2],/[<>{}]/)
+})
+
+test('preserves the draft when a generated UTF-8 token ends early', () => {
+  const prefix = Buffer.from('1\n00:00:00,100 --> 00:00:01,000\nनमस्ते ')
+  const srt = decodeSubtitleUtf8(Buffer.concat([prefix,Buffer.from([0xe0,0xa4])]))
+  assert.match(normalizeSubtitleDraft(srt,2).srt,/नमस्ते �/)
+  assert.throws(() => decodeSubtitleUtf8(Buffer.alloc(9,0xff)),/encoding/)
 })

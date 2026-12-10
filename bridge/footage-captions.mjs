@@ -9,6 +9,14 @@ const millis = (stamp) => {
   return m < 60 && s < 60 ? ((h * 60 + m) * 60 + s) * 1000 + ms : NaN
 }
 
+export function decodeSubtitleUtf8(bytes) {
+  // A model can end generation partway through a UTF-8 character. Preserve
+  // the rest of the draft, but reject heavily damaged output.
+  const decoded = new TextDecoder('utf-8').decode(bytes)
+  if ((decoded.match(/\uFFFD/g) ?? []).length > 8) throw new Error('Invalid subtitle encoding')
+  return decoded
+}
+
 export function normalizeSubtitleDraft(raw, seconds) {
   const body = raw.replace(/\r\n?/g,'\n').trim()
   if (!body) return null
@@ -62,7 +70,7 @@ export async function buildSubtitleDraft({ folder, model, duration, language, in
       throw error
     }
     if (!info.isFile() || info.nlink !== 1 || info.size > 256 * 1024) throw new Error('Unexpected subtitle file')
-    const decoded = new TextDecoder('utf-8',{fatal:true}).decode(await readFile(raw))
+    const decoded = decodeSubtitleUtf8(await readFile(raw))
     const draft = normalizeSubtitleDraft(decoded,duration)
     if (!draft) return {error:'No speech captions were generated. Try a clip with clear speech or choose hi or en explicitly.'}
     const output = join(folder,'captions.srt')
