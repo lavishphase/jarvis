@@ -27,6 +27,7 @@ import { createStoreAudit } from './store-audit.mjs'
 import { createSocialSeo } from './social-seo.mjs'
 import { createVidIQResearch } from './vidiq-mcp.mjs'
 import { createFootageTools } from './footage-tools.mjs'
+import { createSystemStatus } from './system-status.mjs'
 import { createLocalDocuments } from './local-documents.mjs'
 import { createPersonalDesk } from './personal-desk.mjs'
 import { createTaskWorkbench } from './task-workbench.mjs'
@@ -1165,6 +1166,7 @@ const RESULT_FAILURES = {
 
 const mediaEditor = createEditQueue()
 const personalDesk = createPersonalDesk()
+const systemStatus = createSystemStatus()
 const localDocuments = createLocalDocuments({localReply: LOCAL_ONLY ? cloudReply : undefined})
 const footageTools = createFootageTools()
 const storeAudit = createStoreAudit({enabled:true})
@@ -1219,6 +1221,7 @@ wss.on('connection', (socket, request) => {
       desktop: createDesktopControl({ enabled: desktopEnabled }),
       windowsApps,
       taskWorkbench: managedTask,
+      systemStatus: desktopEnabled ? systemStatus : undefined,
       localDocuments: desktopEnabled ? localDocuments : undefined,
       personalDesk: desktopEnabled ? personalDesk : undefined,
       footageTools: desktopEnabled ? footageTools : undefined,

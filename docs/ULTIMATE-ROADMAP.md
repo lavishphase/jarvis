@@ -30,7 +30,7 @@ store plan, compute, internet or hardware is free or unlimited.
 | 20. Automation | One review, local background jobs, cancellation and checkpoints. No arbitrary persistent scheduling, restart replay or automatic retry. |
 | 21. Devices | Windows desktop is the supported native target. Linux CI covers shared build/tests; no iPhone, smartwatch or remote control service. |
 | 22. Security | Loopback desktop handshake, source-file guards, bounded web reads and scoped confirmations. Local desk deletion by exact entry ID; no encrypted vault or offensive/security-testing automation. |
-| 23. Interface | Original blue HUD, voice interface and task panels. No replacement theme or system-wide overlay introduced. |
+| 23. Interface | Original blue HUD, voice interface and task panels. On-demand local CPU activity, RAM, drive and uptime snapshot. No live hardware dashboard, GPU monitor, custom themes or system-wide overlay. |
 | 24. Free/offline | An installed Ollama model can run text and local tasks without cloud chat API credits, including local document excerpt summaries. Web tools and publishing are disabled in this mode. External free tiers are limited. |
 | 25. Ultimate mode | One natural-language request can combine approved supported actions. There is no unrestricted or privilege-elevated mode. |
 
