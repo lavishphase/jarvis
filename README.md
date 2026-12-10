@@ -377,3 +377,23 @@ MIT.
 The boot sound and any tracks in `public/audio/` ship with the project for the
 demo. If you go on to monetise something built on this, clearing the rights to
 that audio is your responsibility.
+
+
+## Platform support
+
+The JARVIS interface is browser-based and can be opened on Windows, macOS, and
+Linux. The local Node bridge must run on the same computer for local files,
+desktop actions, and locally installed MCP servers to work. Install Node.js 20+
+and Claude Code on that computer, complete `claude` login, then use the Quick
+start steps above. Chrome or Edge is recommended for microphone and WebGL
+support.
+
+Some integrations are platform-specific: Android control needs its Android
+tools, and Chrome automation needs the supported Chrome extension/native
+messaging setup. A browser tab opened on another device does not automatically
+gain control of the computer running the bridge. Keep the bridge bound to
+localhost; do not expose port 8787 to the public internet.
+
+GitHub Actions now checks the test suite and production frontend build on
+Windows, macOS, and Linux with Node.js 20, 22, and 24 for pushes to the
+development branches and pull requests to `main`.
