@@ -1,0 +1,192 @@
+import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { win32 } from 'node:path'
+import { parseEnv } from 'node:util'
+
+const providers = [
+  { name: 'Gemini', key: 'GEMINI_API_KEY', model: 'JARVIS_GEMINI_MODEL', defaultModel: 'gemini-4-hydrogen', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' },
+  { name: 'Groq', key: 'GROQ_API_KEY', model: 'JARVIS_GROQ_MODEL', defaultModel: 'openai/gpt-oss-20b', url: 'https://api.groq.com/openai/v1/chat/completions' },
+]
+
+export function loadCloudKeys(path = '.env.local', env = process.env) {
+  let values
+  try { values = parseEnv(readFileSync(path, 'utf8')) }
+  catch (error) {
+    if (error.code === 'ENOENT') return
+    throw error
+  }
+  // Only provider settings can be read from the file; never listening or
+  // desktop permissions. Shell environment takes precedence.
+  for (const { key, model } of providers) {
+    for (const name of [key, model]) {
+      if (env[name] === undefined && typeof values[name] === 'string') env[name] = values[name]
+    }
+  }
+}
+
+export function cloudMode(env = process.env) {
+  return env.JARVIS_BACKEND === 'cloud' ||
+    (env.JARVIS_BACKEND !== 'claude' && providers.some(({ key }) => env[key]?.trim()))
+}
+
+const instructions = "You are JARVIS, a concise voice assistant. Match the user's language, including Hinglish. Answer in plain speech. You have no model-controlled tools and cannot see, open, or change files, apps, or websites. Do not claim to perform those actions."
+
+class ProviderFailure extends Error {
+  constructor(label, retry) {
+    super(label)
+    this.retry = retry
+  }
+}
+
+export function makeCloudReply({ env = process.env, request = fetch, timeoutMs = 25_000 } = {}) {
+  return async (history, signal, onDelta = () => {}) => {
+    const active = providers.filter(({ key }) => env[key]?.trim())
+    if (!active.length) {
+      throw new Error('No AI key configured. Add GEMINI_API_KEY or GROQ_API_KEY to .env.local and restart JARVIS.')
+    }
+    let last
+    for (const { name, url, key, model, defaultModel } of active) {
+      signal.throwIfAborted()
+      const deadline = AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)])
+      let answer = ''
+      try {
+        const response = await request(url, {
+          method: 'POST',
+          redirect: 'error',
+          headers: { Authorization: 'Bearer ' + env[key].trim(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: env[model]?.trim() || defaultModel,
+            messages: [{ role: 'system', content: instructions }, ...history],
+            stream: true,
+          }),
+          signal: deadline,
+        })
+        if (!response.ok) {
+          const code = response.status
+          try { await response.body?.cancel() } catch { /* irrelevant error body */ }
+          throw new ProviderFailure(name + ' request failed (HTTP ' + code + ').', [401, 402, 403, 404, 408, 429].includes(code) || code >= 500)
+        }
+        if (!response.body) throw new ProviderFailure(name + ' returned no response body.', true)
+        let pending = ''
+        let finished = false
+        let ended = false
+        const stream = response.body.pipeThrough(new TextDecoderStream())
+        for await (const chunk of stream) {
+          pending += chunk
+          if (pending.length > 262144) throw new ProviderFailure(name + ' returned an oversized event.', true)
+          let newline
+          while ((newline = pending.indexOf('\n')) >= 0) {
+            const line = pending.slice(0, newline).trim()
+            pending = pending.slice(newline + 1)
+            if (!line.startsWith('data:')) continue
+            const data = line.slice(5).trim()
+            if (data === '[DONE]') { finished = true; ended = true; break }
+            if (!data) continue
+            const event = JSON.parse(data)
+            if (event.error) throw new ProviderFailure(name + ' returned a stream error.', false)
+            const choice = event.choices?.[0]
+            if (choice?.finish_reason === 'content_filter' || choice?.finish_reason === 'safety') {
+              throw new ProviderFailure(name + ' declined to answer this request.', false)
+            }
+            if (choice?.finish_reason) finished = true
+            const delta = choice?.delta?.content
+            if (typeof delta === 'string' && delta) {
+              answer += delta
+              onDelta(delta)
+            }
+          }
+          if (ended) break
+          if (answer.length >= 16_000) break
+        }
+        signal.throwIfAborted()
+        if (!answer.trim()) throw new ProviderFailure(name + ' did not return a visible answer.', false)
+        if (!finished && answer.length < 16_000) throw new ProviderFailure(name + ' stopped before completing its answer.', false)
+        return { provider: name, answer }
+      } catch (error) {
+        signal.throwIfAborted()
+        last = error instanceof ProviderFailure ? error : new ProviderFailure(
+          deadline.aborted ? name + ' timed out.' : name + ' connection interrupted.', true,
+        )
+        // Never send the same question to a second provider after visibly starting
+        // an answer, or to get around a provider's refusal.
+        if (answer || !last.retry) throw last
+      }
+    }
+    throw last
+  }
+}
+
+const names = new Map([
+  ['calculator', 'calculator'], ['calc', 'calculator'],
+  ['notepad', 'text editor'], ['text editor', 'text editor'],
+  ['file explorer', 'file explorer'], ['explorer', 'file explorer'],
+])
+
+export function localApp(text) {
+  return names.get(text.trim().toLowerCase().match(/^open (calculator|calc|notepad|text editor|file explorer|explorer)[.!]?$/)?.[1])
+}
+
+export function launchLocalApp(app, { platform = process.platform, env = process.env, start = spawn } = {}) {
+  const commands = platform === 'win32'
+    ? { calculator: 'calc.exe', 'text editor': 'notepad.exe', 'file explorer': 'explorer.exe' }
+    : platform === 'linux'
+      ? { calculator: 'gnome-calculator', 'text editor': 'gedit', 'file explorer': 'nautilus' }
+      : {}
+  if (!Object.hasOwn(commands, app)) return Promise.reject(new Error('App unavailable.'))
+  // Windows programs use an absolute system path, always with no shell and
+  // no arguments from user text or model output.
+  const exe = platform === 'win32' ? win32.join(env.SystemRoot || 'C:\\Windows', ...(app === 'file explorer' ? [] : ['System32']), commands[app]) : commands[app]
+  // In particular, don't hand model credentials to desktop apps.
+  const desktopEnv = Object.fromEntries(Object.entries(env).filter(([key]) =>
+    /^(path|pathext|systemroot|windir|userprofile|appdata|localappdata|programdata|temp|tmp|home|user|display|wayland_display|xdg_runtime_dir|dbus_session_bus_address|lang|lc_.+)$/i.test(key)))
+  return new Promise((resolve, reject) => {
+    const child = start(exe, [], { shell: false, detached: true, stdio: 'ignore', env: desktopEnv })
+    child.once('error', reject)
+    child.once('spawn', () => { child.unref(); resolve() })
+  })
+}
+
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp } = {}) {
+  const history = []
+  let active
+  const send = (message) => {
+    if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message))
+  }
+  const stop = () => { active?.abort(); active = undefined }
+  socket.on('close', stop)
+  socket.on('message', async (raw) => {
+    let msg
+    try { msg = JSON.parse(raw.toString()) } catch { return }
+    if (msg?.type === 'interrupt') { stop(); return }
+    if (msg?.type !== 'ask' || typeof msg.text !== 'string' || !msg.text.trim()) return
+    stop()
+    const turn = new AbortController()
+    active = turn
+    const ask = typeof msg.id === 'string' ? msg.id : null
+    const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
+    const question = msg.text.trim().slice(0, 8000)
+    const app = localApp(question)
+    try {
+      if (app) {
+        let answer = 'App launch is off. Restart JARVIS with --local-apps to enable it.'
+        if (allowApps) {
+          try { await launch(app); answer = 'Opened ' + app + '.' }
+          catch { answer = 'I could not open ' + app + ' on this computer.' }
+        }
+        emit({ type: 'text', delta: answer })
+        emit({ type: 'done', text: answer, costUsd: null })
+        return
+      }
+      const user = { role: 'user', content: question }
+      const { answer } = await reply([...history, user], turn.signal, (delta) => emit({ type: 'text', delta }))
+      if (active !== turn || turn.signal.aborted) return
+      history.push(user, { role: 'assistant', content: answer })
+      if (history.length > 16) history.splice(0, 2)
+      emit({ type: 'done', text: answer, costUsd: null })
+    } catch (error) {
+      emit({ type: 'error', message: error.message })
+    } finally {
+      if (active === turn) active = undefined
+    }
+  })
+}

@@ -45,6 +45,7 @@ function vendorWasm() {
 }
 
 const writes = process.argv.includes('--writes')
+const localApps = process.argv.includes('--local-apps')
 
 // A dim label per process, so the interleaved logs stay readable.
 const paint = (tag, colour) => (line) =>
@@ -106,6 +107,7 @@ process.on('SIGTERM', () => shutdown(0))
  */
 const port = process.env.PORT
 const bridgeEnv = writes ? { JARVIS_ALLOW_WRITES: '1' } : {}
+if (process.argv.includes('--cloud')) bridgeEnv.JARVIS_BACKEND = 'cloud'
 if (port) {
   bridgeEnv.JARVIS_ALLOWED_ORIGINS = `http://localhost:${port},http://127.0.0.1:${port}`
   console.log(`  serving the face on port ${port}; the bridge will accept it.\n`)
@@ -114,10 +116,13 @@ if (port) {
 vendorWasm()
 
 console.log('\nJ.A.R.V.I.S. starting — the brain and the face.\n')
-run('bridge', 'node', ['bridge/server.mjs'], '36', bridgeEnv)
+run('bridge', process.execPath, [
+  'bridge/server.mjs',
+  ...(localApps ? ['--local-apps'] : []),
+], '36', bridgeEnv)
 // npm is a shell script on most systems; call the vite binary directly so we do
 // not need shell:true (which would break the argument handling above).
-run('face', process.execPath, ['node_modules/vite/bin/vite.js'], '35', {})
+run('face', process.execPath, ['node_modules/vite/bin/vite.js', ...(localApps ? ['--host', 'localhost', '--port', '5173', '--strictPort'] : []), ...(process.argv.includes('--open') ? ['--open'] : [])], '35', {})
 
 console.log(
   '\nWhen it says the dev server is ready, open the URL it prints in Chrome,\n' +

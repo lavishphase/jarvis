@@ -6,7 +6,7 @@ searches the web, generates images, drives your phone, reads your mail. The face
 is a web page (React + Vite + Three.js + custom GLSL). The brain is Claude Code,
 run headless as a library.
 
-**The only subscription you need is Claude Code.** No API keys, no OpenAI
+**In the original Claude Code mode**, Claude Code is the only subscription. No API keys, no OpenAI
 account, no cloud bill — the brain runs on your existing Claude Code login, and
 the heavy work (the model itself) runs on Anthropic's servers, so even a low-end
 laptop only has to draw the interface. **ElevenLabs is an optional add-on** that
@@ -15,7 +15,36 @@ listens through the browser's own speech, and everything still works.
 
 ---
 
-## Requirements
+## Run without Claude Code
+
+On Windows, double-click `Start-JARVIS.cmd`. It installs missing dependencies, opens the local key file on first use, and starts the bridge and HUD.
+
+For manual setup, use Node.js 22.12+ (a current Node LTS is recommended) and Chrome or Edge.
+If dependencies are not installed, run `npm ci`. Copy `.env.example` to
+`.env.local` and set `GEMINI_API_KEY` and/or `GROQ_API_KEY` there. Keep the
+keys on your machine and use free-tier provider projects if you want to avoid
+charges. Do not put a real key in `.env.example`, GitHub, or a Vite variable.
+
+```bash
+npm run setup -- --cloud
+npm start -- --cloud
+```
+
+Open the printed localhost URL, click **INITIALISE**, and use the existing
+voice controls. This mode keeps the HUD and streams text to the existing
+speech pipeline. Gemini is tried first; Groq is used if Gemini is unavailable
+or rate-limited and has not yet started an answer. Chat text and recent chat
+context go to the provider that answers, and may go to both on fallback.
+No cloud login or paid Claude subscription is required. This mode does not
+include Claude's MCP integrations, file tools, or browser control.
+
+To additionally enable three direct local commands, start with
+`npm start -- --cloud --local-apps` and open `http://localhost:5173`.
+Say or type **open calculator**, **open notepad**, or **open file explorer**.
+Linux supports the matching GNOME apps if installed. Only these exact user
+commands are accepted; the AI cannot start apps or run shell commands.
+
+## Requirements (Claude Code mode)
 
 **In one line:** a Claude Code subscription, plus two free things every computer
 can have — Node.js and Chrome. That's the whole list.

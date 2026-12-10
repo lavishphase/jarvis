@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { cloudMode, loadCloudKeys } from '../bridge/cloud-chat.mjs';
 
 const tick = '  ok  ';
 const warn = ' note ';
@@ -33,6 +34,18 @@ try {
   }
 } catch {
   line(warn, 'Could not read the Node.js version. JARVIS needs Node 20 or newer.');
+}
+
+loadCloudKeys();
+if (cloudMode() || process.argv.includes('--cloud')) {
+  const gemini = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const groq = Boolean(process.env.GROQ_API_KEY?.trim());
+  line(gemini ? tick : warn, 'Gemini key: ' + (gemini ? 'configured' : 'not configured'));
+  line(groq ? tick : warn, 'Groq key: ' + (groq ? 'configured' : 'not configured'));
+  if (!gemini && !groq) line(info, 'Copy .env.example to .env.local and set at least one provider key privately.');
+  line(info, 'Start with npm start -- --cloud. Add --local-apps for the three allowlisted apps.');
+  line(info, 'Claude Code and ElevenLabs are not required in cloud mode.');
+  process.exit(0);
 }
 
 // --- Claude CLI on PATH ---------------------------------------------------
