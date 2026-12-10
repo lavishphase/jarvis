@@ -9,6 +9,7 @@ import { appIntent } from './windows-apps.mjs'
 import { instagramIntent } from './instagram-workflow.mjs'
 import { storeIntent } from './store-audit.mjs'
 import { socialSeoIntent } from './social-seo.mjs'
+import { footageIntent } from './footage-tools.mjs'
 import { personalDeskIntent } from './personal-desk.mjs'
 import { websiteIntent } from './public-web.mjs'
 import { websiteHelpNeeded } from './website-workflow.mjs'
@@ -163,7 +164,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk } = {}) {
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -193,6 +194,15 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const app = localApp(question)
     const installed = app ? null : appIntent(question)
     try {
+      const footage = footageIntent(question)
+      if (footage) {
+        const { answer } = footageTools
+          ? await footageTools(footage, turn.signal)
+          : { answer: 'Open Start-JARVIS-Desktop.cmd or Start-JARVIS-Offline.cmd to edit footage.' }
+        emit({ type:'text',delta:answer })
+        emit({ type:'done',text:answer,costUsd:null })
+        return
+      }
       const desk = personalDeskIntent(question)
       if (desk !== null) {
         const { answer } = personalDesk

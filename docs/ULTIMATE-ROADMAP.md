@@ -19,7 +19,7 @@ store plan, compute, internet or hardware is free or unlimited.
 | 9. Telegram | Local starter commands and offline tests. No connected production moderation, broadcast, voucher or payment changes. |
 | 10. Instagram | Original text-motion Reel, local drafts, timing hints from eligible history, approved Reel publication with eligible Meta access. No full DM or ad manager. |
 | 11. YouTube | Creator/SEO drafts, vidIQ research, and a separately approved private upload after OAuth. No automatic public publishing or monetization management. |
-| 12. Video | Local FFmpeg montage, titles, transitions, optional SRT/logo/music and text-motion generation. No broad cinematic text-to-video or automatic transcription. |
+| 12. Video | Local FFmpeg montage, titles, transitions, optional SRT/logo/music and text-motion generation. Offline footage inspection, scene and silence markers, quiet-end trimming, JPEG/WAV exports, and padded vertical copies. No broad cinematic text-to-video or automatic transcription. |
 | 13. Graphics | Titles and logo compositing in supported video workflows. No general text-to-image, Canva or ComfyUI connector. |
 | 14. Marketing | SEO, campaign and creator drafts; supported vidIQ research is credit-reviewed. No ad purchase, spam or viral-growth promises. |
 | 15. E-commerce | Local INR order CSV audit. No live Shopify/WooCommerce, supplier payment, order fulfillment or account connection. |

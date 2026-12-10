@@ -167,3 +167,23 @@ test('an interrupted turn cannot deliver late text or contaminate the next turn'
   await new Promise(setImmediate)
   assert.deepEqual(frames.map((frame) => frame.ask), ['new', 'new'])
 })
+
+test('footage commands stay in the opt-in desktop workflow and do not reach a model', async () => {
+  for (const enabled of [false, true]) {
+    const {socket,ask} = fakeSocket()
+    const frames = []
+    socket.on('frame',(frame) => { if (frame.type === 'done') frames.push(frame) })
+    attachCloudChat(socket, {
+      reply: async () => assert.fail('Footage should not reach a model'),
+      footageTools: enabled ? async (intent) => {
+        assert.deepEqual(intent,{op:'silence',name:'example.mp4'})
+        return {answer:'Quiet interval report'}
+      } : undefined,
+    })
+    const received = once(socket,'frame')
+    ask('footage-test','footage silence "example.mp4"')
+    await received
+    await new Promise((resolve) => queueMicrotask(resolve))
+    assert.match(frames[0].text,enabled ? /Quiet interval report/ : /Start-JARVIS-Desktop/)
+  }
+})
