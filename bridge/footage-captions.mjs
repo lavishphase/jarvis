@@ -47,7 +47,8 @@ export async function buildSubtitleDraft({ folder, model, duration, language, in
     await ff(['-loglevel','error'],['-map','0:a:0','-vn','-sn','-dn','-map_metadata','-1',
       '-t',String(duration),'-ac','1','-ar','16000','-c:a','pcm_s16le',wav])
     try {
-      await invoke('whisper-cli',['-m',model,'-f',wav,'-l',language,'-ng','-t','4','-ml','56','-osrt','-of',prefix,'-np'],{timeout:360000})
+      // Whisper's length-based splitter can split a UTF-8 code point in multilingual text.
+      await invoke('whisper-cli',['-m',model,'-f',wav,'-l',language,'-ng','-t','4','-osrt','-of',prefix,'-np'],{timeout:360000})
     } catch (error) {
       signal.throwIfAborted()
       return {error: error.code === 'ENOENT'

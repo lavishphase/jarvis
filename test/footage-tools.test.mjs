@@ -107,6 +107,7 @@ test('offline caption command takes a supported language and never hands it to a
       assert.equal(opts.shell,false)
       assert.equal(args[args.indexOf('-m')+1],model)
       assert.equal(args[args.indexOf('-l')+1],'hi')
+      assert.ok(!args.includes('-ml'),'do not let the decoder split a multibyte cue')
       assert.match(args[args.indexOf('-f')+1],/voice\.wav$/)
       await writeFile(args[args.indexOf('-of')+1]+'.srt','1\r\n00:00:00,200 --> 00:00:02,300\r\nनमस्ते, hello!\r\n')
       return {}
