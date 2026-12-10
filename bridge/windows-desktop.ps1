@@ -10,7 +10,48 @@ try {
     if ([string]::IsNullOrWhiteSpace($raw) -or $raw.Length -gt 16000) { throw 'Invalid request.' }
     $req = $raw | ConvertFrom-Json
     $raw = $null
-    if ($req.op -notin @('check','windows','screenshot','type','press','mouse','scroll','focus')) { throw 'Unknown request.' }
+    if ($req.op -notin @('check','windows','screenshot','type','press','mouse','scroll','focus','apps-search','apps-launch')) { throw 'Unknown request.' }
+    if ($req.op -in @('apps-search','apps-launch')) {
+        $phase = 'catalog'
+        if (-not (Get-Command Get-StartApps -ErrorAction SilentlyContinue)) {
+            Write-Result @{ok=$false; code='catalog'}
+            exit 0
+        }
+        $apps = @(Get-StartApps | Where-Object {
+            $_.Name -and $_.Name.Length -le 180 -and $_.AppID -and $_.AppID.Length -le 255
+        })
+        if ($req.op -eq 'apps-search') {
+            $query = ([string]$req.query).Trim()
+            if ($query.Length -gt 100) { throw 'Search is too long.' }
+            $exact = @($apps | Where-Object { $_.Name -eq $query } | Select-Object -First 15)
+            $near = @($apps | Where-Object {
+                $_.Name -ne $query -and $_.Name.IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0
+            } | Sort-Object Name | Select-Object -First 15)
+            $matches = @(@($exact + $near) | Select-Object -First 15 | ForEach-Object {
+                @{name=[string]$_.Name; id=[string]$_.AppID}
+            })
+            Write-Result @{ok=$true; apps=$matches}
+            exit 0
+        }
+        $phase = 'launch'
+        $id = [string]$req.id
+        $name = [string]$req.name
+        $entry = @($apps | Where-Object { $_.AppID -ceq $id -and $_.Name -ceq $name } | Select-Object -First 1)
+        if ($entry.Count -ne 1) { Write-Result @{ok=$false; code='stale'}; exit 0 }
+        # The catalog provides the ID; raw requests are never paths, shell
+        # commands, URLs, or arguments to the target application.
+        $shell = New-Object -ComObject Shell.Application
+        $folder = $shell.Namespace('shell:AppsFolder')
+        if ($null -eq $folder) { Write-Result @{ok=$false; code='launch'}; exit 0 }
+        $item = $folder.ParseName([string]$entry[0].AppID)
+        if ($null -eq $item) {
+            $item = $folder.Items() | Where-Object { $_.Path -ceq $id } | Select-Object -First 1
+        }
+        if ($null -eq $item) { Write-Result @{ok=$false; code='stale'}; exit 0 }
+        $item.InvokeVerb()
+        Write-Result @{ok=$true}
+        exit 0
+    }
     $phase = 'compile'
     [Console]::Error.WriteLine('JARVIS_HELPER:compiling')
 Add-Type -TypeDefinition @'
