@@ -8,7 +8,7 @@ store plan, compute, internet or hardware is free or unlimited.
 
 | Wishlist area | Current boundary |
 | --- | --- |
-| 1. Core intelligence | Hinglish/English chat, generation and task plans through the selected model. No permanent preference-learning or human-level reasoning promise. |
+| 1. Core intelligence | Hinglish/English chat, generation and task plans through the selected model. Explicit preferences can be saved to the local Personal Desk. Not injected into model chat and no automatic preference learning. |
 | 2. Model integration | Gemini/Groq fallback and explicitly selected local Ollama. Existing optional Claude integration has its own requirements; not every provider is connected. |
 | 3. Voice | Existing voice interface and browser speech options. Offline text does not imply offline speech recognition; no voice cloning is introduced. |
 | 4. Computer control | Opt-in Windows app launching, selected-window keyboard/mouse, screenshots. No reboot, Wi-Fi settings, arbitrary terminal or privileged actions from the planner. |
@@ -25,11 +25,11 @@ store plan, compute, internet or hardware is free or unlimited.
 | 15. E-commerce | Local INR order CSV audit. No live Shopify/WooCommerce, supplier payment, order fulfillment or account connection. |
 | 16. Business finance | CSV receipts, costs, refunds, recorded contribution and open balances. No taxes, accounting advice, transfers or financial automation. |
 | 17. Research | Bounded static public sources, notes and source-aware drafts. No browser session scraping or broad always-on research. |
-| 18. Productivity | Draft local Markdown study notes, outlines, reports or email text. No direct email sending or full Office suite. |
+| 18. Productivity | Draft local Markdown study notes, outlines, reports or email text. Personal Desk adds persistent notes, tasks, goals, due-date briefing and daily counts. No push reminders, email sending or full Office suite. |
 | 19. Multi-agent | Bounded planner selects up to six allowlisted steps. No independent autonomous agents or execution of model-generated commands. |
 | 20. Automation | One review, local background jobs, cancellation and checkpoints. No arbitrary persistent scheduling, restart replay or automatic retry. |
 | 21. Devices | Windows desktop is the supported native target. Linux CI covers shared build/tests; no iPhone, smartwatch or remote control service. |
-| 22. Security | Loopback desktop handshake, source-file guards, bounded web reads and scoped confirmations. No encrypted vault or offensive/security-testing automation. |
+| 22. Security | Loopback desktop handshake, source-file guards, bounded web reads and scoped confirmations. Local desk deletion by exact entry ID; no encrypted vault or offensive/security-testing automation. |
 | 23. Interface | Original blue HUD, voice interface and task panels. No replacement theme or system-wide overlay introduced. |
 | 24. Free/offline | An installed Ollama model can run text and local tasks without cloud chat API credits. Web tools and publishing are disabled in this mode. External free tiers are limited. |
 | 25. Ultimate mode | One natural-language request can combine approved supported actions. There is no unrestricted or privilege-elevated mode. |

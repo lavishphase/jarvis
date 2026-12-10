@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import { EventEmitter, once } from 'node:events'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { attachCloudChat } from '../bridge/cloud-chat.mjs'
+import { createPersonalDesk, personalDeskIntent } from '../bridge/personal-desk.mjs'
+
+async function fixture(t) {
+  const root = await mkdtemp(join(tmpdir(), 'jarvis-desk-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  return { root, clock: () => new Date(2026, 11, 11, 12) }
+}
+const idFrom = (result) => result.answer.match(/\[([0-9a-f]{8})\]/)[1]
+
+test('direct Hinglish desk commands do not grab normal conversation', () => {
+  assert.equal(personalDeskIntent('Jarvis, yaad rakh: Blue HUD'), 'note add: Blue HUD')
+  assert.equal(personalDeskIntent('hey Jarvis aaj ke kaam'), 'today')
+  assert.equal(personalDeskIntent('Remember what we discussed?'), null)
+  assert.equal(personalDeskIntent('desktop controls'), null)
+})
+
+test('persists notes, goals and deadlines across bridge restarts', async (t) => {
+  const cfg = await fixture(t)
+  let desk = createPersonalDesk(cfg)
+  const note = idFrom(await desk('note add: अपना HUD नीला रखो\nClean cuts'))
+  const todo = idFrom(await desk('todo add: Revise Sale of Goods | due 2026-12-11'))
+  await desk('goal add: Finish revision | due 2026-12-12')
+  assert.match((await desk('todo add: impossible | due 2026-02-30')).answer, /real due date/)
+  desk = createPersonalDesk(cfg)
+  assert.match((await desk('show ' + note)).answer, /अपना HUD नीला रखो\nClean cuts/)
+  assert.match((await desk('find: CUTS')).answer, /Clean cuts/)
+  assert.doesNotMatch((await desk('today')).answer, /Finish revision/)
+  assert.match((await desk('today')).answer, /Revise Sale of Goods/)
+  assert.match((await desk('done ' + note)).answer, /Notes cannot/)
+  await desk('done ' + todo)
+  assert.match((await desk('report')).answer, /Open tasks\/goals: 1 .*Completed today: 1/)
+  await desk('reopen ' + todo)
+  assert.match((await desk('report')).answer, /Open tasks\/goals: 2 .*Completed today: 0/)
+  await desk('remove ' + note)
+  assert.match((await desk('show ' + note)).answer, /No entry/)
+})
+
+test('serializes simultaneous commands, refuses pre-aborted writes and never wipes malformed state', async (t) => {
+  const cfg = await fixture(t)
+  const desk = createPersonalDesk(cfg)
+  await Promise.all(Array.from({ length: 8 }, (_, i) => desk('todo add: Task ' + i)))
+  assert.match((await desk('report')).answer, /todo: 8/)
+  await assert.rejects(desk('note add: Never written', AbortSignal.abort()), { name: 'AbortError' })
+  assert.match((await desk('list note')).answer, /No matching/)
+  const path = join(cfg.root, 'desk.json')
+  await writeFile(path, 'broken')
+  assert.match((await desk('note add: New note')).answer, /existing entries were not reset/)
+  assert.equal(await readFile(path, 'utf8'), 'broken')
+})
+
+test('HUD only routes desk commands to the authenticated desktop path; never forwards entries to a model', async (t) => {
+  const cfg = await fixture(t)
+  const sent = []
+  function connect(personalDesk) {
+    const socket = new EventEmitter()
+    socket.OPEN = socket.readyState = 1
+    socket.send = (payload) => {
+      const frame = JSON.parse(payload)
+      if (frame.type === 'done') socket.emit('done', frame)
+    }
+    attachCloudChat(socket, { personalDesk, reply: async (messages) => {
+      sent.push(messages)
+      return { answer: 'Chat reply' }
+    } })
+    return async (text) => {
+      const done = once(socket, 'done')
+      socket.emit('message', JSON.stringify({ type: 'ask', id: 'desk-ask', text }))
+      const [frame] = await done
+      assert.equal(frame.ask, 'desk-ask')
+      return frame
+    }
+  }
+  const local = connect(createPersonalDesk(cfg))
+  assert.match((await local('Jarvis, yaad rakh: Local only preference')).text, /Saved locally/)
+  assert.match((await local('desk list note')).text, /Local only preference/)
+  assert.equal((await local('Say hello')).text, 'Chat reply')
+  assert.match((await connect()('desk list note')).text, /Start-JARVIS-Desktop/)
+  assert.equal(sent.length, 1)
+  assert.doesNotMatch(JSON.stringify(sent), /Local only preference/)
+})
