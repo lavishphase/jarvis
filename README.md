@@ -745,6 +745,25 @@ request, not as scheduled push notifications. To back up the desk, close the
 bridge and copy the JSON file; restore it to the same location while the bridge
 is closed.
 
+### Offline study and flashcards
+
+In the Desktop or Offline launcher, type `study help`. There is no model, API
+key, or network request for these commands. For example:
+
+1. `study add: Business Law | Which section defines a pledge? | Section 172`
+2. `study next Business Law` shows the next due question without its answer.
+3. `study check ID: Section 172` compares against the saved text (ignoring
+   case and spacing). Different wording can still be right; self-rate after
+   checking or use `study reveal ID` to show the saved answer.
+4. `study rate ID good` schedules it further out; `study rate ID again`
+   leaves it due today. `study stats Business Law` shows the next review date.
+5. `study plan 30 Business Law` splits 30 minutes between recall, study and recap.
+
+Cards are stored in the same local Personal Desk file as notes, tasks and
+goals. Existing desk files are preserved. Review dates use the computer's
+local calendar. This does not schedule push notifications or grade written
+exam answers.
+
 ### Offline footage tools
 
 Use the Desktop or Offline launcher with FFmpeg and ffprobe on PATH. Place the
