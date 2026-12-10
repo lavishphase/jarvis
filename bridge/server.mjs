@@ -16,7 +16,7 @@
  */
 
 import { WebSocketServer } from 'ws'
-import { query } from '@anthropic-ai/claude-agent-sdk'
+import { attachCloudChat, cloudMode, loadCloudKeys, makeCloudReply } from './cloud-chat.mjs'
 import { displayServer } from './panels.mjs'
 import { uiServer } from './ui.mjs'
 import { chromeAvailable, chromeServer } from './chrome.mjs'
@@ -35,6 +35,11 @@ import {
   fetchTargetProblem,
   fileRoots,
 } from './policy.mjs'
+
+loadCloudKeys()
+const CLOUD = cloudMode()
+const cloudReply = CLOUD ? makeCloudReply() : null
+const { query } = CLOUD ? {} : await import('@anthropic-ai/claude-agent-sdk')
 
 const PORT = Number(process.env.JARVIS_BRIDGE_PORT ?? 8787)
 
@@ -156,8 +161,8 @@ function hostAllowed(host) {
  * shell, where an inline env assignment does not run on Windows). Start
  * without it, and turn it on once you trust what you're demoing.
  */
-const ALLOW_WRITES =
-  process.env.JARVIS_ALLOW_WRITES === '1' || process.argv.includes('--writes')
+const ALLOW_WRITES = !CLOUD &&
+  (process.env.JARVIS_ALLOW_WRITES === '1' || process.argv.includes('--writes'))
 
 /**
  * Built-in capabilities to leave out entirely: `browser` (the user's own
@@ -250,7 +255,7 @@ function allowedServers(all, list) {
   return Object.fromEntries(Object.entries(all).filter(([name]) => wanted.has(name)))
 }
 
-const MCP_SERVERS = allowedServers(configuredServers(), process.env.JARVIS_MCP_SERVERS)
+const MCP_SERVERS = CLOUD ? {} : allowedServers(configuredServers(), process.env.JARVIS_MCP_SERVERS)
 
 /**
  * Account connectors — the mail, drive, calendar and other integrations
@@ -504,6 +509,7 @@ const SYSTEM_PROMPT = [
  */
 function elevenKey() {
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
+  if (CLOUD) return null
   try {
     const cfg = JSON.parse(
       readFileSync(join(homedir(), '.claude.json'), 'utf8'),
@@ -1091,7 +1097,7 @@ if (!LOOPBACK) {
 console.log(
   `[jarvis] speech ${elevenKey() ? 'via ElevenLabs (key from MCP config)' : 'using browser fallback voice'}`,
 )
-console.log(`[jarvis] model ${MODEL} · effort ${EFFORT}`)
+console.log(CLOUD ? '[jarvis] AI: Gemini first, Groq fallback; no Claude login' : `[jarvis] model ${MODEL} · effort ${EFFORT}`)
 console.log(
   `[jarvis] MCP servers from config: ${Object.keys(MCP_SERVERS).join(', ') || 'none'}` +
     (ACCOUNT_CONNECTORS ? ' · account connectors ON' : ' · account connectors off'),
@@ -1105,7 +1111,7 @@ console.log(
 // at the tool boundary from one that is broken, and this is the one place the
 // difference can be stated before anybody asks a question that depends on it.
 if (DISABLED.size) console.log(`[jarvis] disabled: ${[...DISABLED].join(', ')}`)
-if (!DISABLED.has('browser')) void chromeAvailable().then((ok) => {
+if (!CLOUD && !DISABLED.has('browser')) void chromeAvailable().then((ok) => {
   console.log(
     ok
       ? `[jarvis] browser control ready${ALLOW_WRITES ? '' : ' (reading only — clicking and typing need JARVIS_ALLOW_WRITES=1)'}`
@@ -1131,7 +1137,18 @@ const RESULT_FAILURES = {
   default: 'The turn ended without an answer.',
 }
 
-wss.on('connection', (socket) => {
+wss.on('connection', (socket, request) => {
+  if (CLOUD) {
+    socket.send(JSON.stringify({ type: 'ready', servers: [] }))
+    // Only direct user phrases can launch allowlisted local apps. Never give
+    // providers a shell, an MCP server, or access to local files.
+    const localFace = /^http:\/\/(localhost|127\.0\.0\.1):5173$/.test(request.headers.origin ?? '')
+    attachCloudChat(socket, {
+      reply: cloudReply,
+      allowApps: LOOPBACK && localFace && process.argv.includes('--local-apps'),
+    })
+    return
+  }
   console.log('[jarvis] client connected')
 
   // Answer the HUD straight away rather than making it wait for the agent's
