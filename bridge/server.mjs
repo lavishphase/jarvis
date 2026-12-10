@@ -24,6 +24,8 @@ import { createInstagramWorkflow } from './instagram-workflow.mjs'
 import { createInstagramReels } from './instagram-reels.mjs'
 import { renderGraphicReel } from './graphic-reel.mjs'
 import { createStoreAudit } from './store-audit.mjs'
+import { createSocialSeo } from './social-seo.mjs'
+import { createVidIQResearch } from './vidiq-mcp.mjs'
 import { createYouTubePrivate } from './youtube-private.mjs'
 import { createDesktopControl, desktopAuthorized } from './windows-desktop.mjs'
 import { displayServer } from './panels.mjs'
@@ -1177,6 +1179,9 @@ wss.on('connection', (socket, request) => {
       windowsApps: createWindowsApps({ enabled: desktopEnabled }),
       instagram: desktopEnabled ? instagram.handle : undefined,
       storeAudit: desktopEnabled ? createStoreAudit({enabled:true}) : undefined,
+      socialSeo: desktopEnabled ? createSocialSeo({
+        research:createVidIQResearch({apiKey:process.env.VIDIQ_API_KEY}),reply:cloudReply,
+      }) : undefined,
       editor: desktopEnabled ? mediaEditor : undefined,
       workflows: createCreatorWorkflows({ enabled: desktopEnabled, reply: cloudReply, editOutput: mediaEditor.output,
         youtube: createYouTubePrivate({ token: process.env.JARVIS_YOUTUBE_ACCESS_TOKEN }) }),
