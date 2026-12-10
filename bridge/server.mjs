@@ -21,6 +21,7 @@ import { displayServer } from './panels.mjs'
 import { uiServer } from './ui.mjs'
 import { chromeAvailable, chromeServer } from './chrome.mjs'
 import { visionServer } from './vision.mjs'
+import { summaryServer } from './summaries.mjs'
 import { homedir, tmpdir } from 'node:os'
 import { mkdirSync, readFileSync, realpathSync } from 'node:fs'
 import { readFile, realpath, stat } from 'node:fs/promises'
@@ -474,6 +475,10 @@ const PROMPT_TOOLS = `Using tools:
 - Never narrate that you're about to use one. No "Let me search for that" or
   "I'll check that now" — go silent, use it, then answer. The user sees a
   spinner; they don't need commentary.
+- For local files, use Glob or Grep to locate them and Read to inspect them. Match filenames case-insensitively where practical; do not require an exact path from the user. Open the best match and report ambiguity rather than guessing.
+- For PDFs and long documents, do not stop at the first extracted chunk. Read every available page or chunk, keep structured notes across chunks, then write one complete synthesis. Check that the summary covers the whole document, including later sections, before reporting completion.
+- After completing a PDF or document summary, call save_summary with a short descriptive filename and the entire final summary. It writes a .txt file into the fixed workspace/summaries folder; never claim it was saved unless the tool confirms success. If saving fails, provide the complete summary in the answer.
+- When a user names a keyboard key as a command — Enter/Return, Space, Tab, Escape, Backspace, arrows, or a function key — treat the key name itself as the action. Do not require the user to say “press” first. Resolve the exact key with the available device-control tool, and confirm before destructive shortcuts.
 - Never speak a file path, URL, ID or raw JSON aloud unless asked. Summarise.
 - Never append a sources list, citations, or markdown links. Every word you write
   is read out loud, and a URL becomes "aitch tee tee pee colon slash slash".
@@ -1303,6 +1308,9 @@ wss.on('connection', (socket) => {
           (blade) => send({ type: 'blade', blade }),
           { camera: !DISABLED.has('camera') },
         ),
+        // A purpose-built, path-confined text export. It is safe in the
+        // default read-only mode; arbitrary filesystem writes remain disabled.
+        jarvis_summaries: summaryServer(WORKSPACE),
         // The interface controls, on the same socket. A separate key because
         // MCP tool names are `mcp__<key>__<tool>` and one key can only carry
         // one server; the underscore in it is why decideTool and announceTool
