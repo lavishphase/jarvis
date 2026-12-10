@@ -120,3 +120,25 @@ test('study commands preserve old desk records and persist private questions and
   assert.match((await desk(`study rate ${law} good`)).answer, /2027-01-02/)
   assert.match((await desk(`study reveal ${law}`)).answer, /Section 172/)
 })
+
+test('study quiz selects local topic cards and scores exact matches without changing review dates', async t => {
+  const {root,clock} = await fixture(t)
+  const desk = createPersonalDesk({root,clock})
+  async function ask(text) {
+    const intent = personalDeskIntent(text)
+    assert.notEqual(intent,null)
+    return (await desk(intent,new AbortController().signal)).answer
+  }
+  assert.match(await ask('study add: Law | First legal term? | A'),/saved/)
+  assert.match(await ask('study add: Law | Second legal term? | A'),/saved/)
+  assert.match(await ask('study add: Maths | Unrelated? | B'),/saved/)
+  const stored = await readFile(join(root,'desk.json'),'utf8')
+  assert.match(await ask('study quiz 5 Law'),/Question 1 of 2/)
+  assert.match(await ask('study quiz 2 Maths'),/already running/)
+  assert.match(await ask('study answer: a'),/Matches.*Question 2 of 2/s)
+  assert.match(await ask('study quiz skip'),/Quiz finished: 1\/2 exact matches; 1 skipped/)
+  assert.match(await ask('study answer: A'),/No quiz/)
+  assert.equal(await readFile(join(root,'desk.json'),'utf8'),stored)
+  assert.match(await ask('study quiz 2 Maths'),/Unrelated/)
+  assert.match(await ask('study quiz stop'),/Quiz stopped/)
+})

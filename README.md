@@ -97,6 +97,15 @@ Opening a program is not the same as integrating with its API or signing into
 its accounts. For already-open windows, the existing **desktop windows**,
 **desktop select** and keyboard/mouse commands still work.
 
+## Practice quiz from your saved flashcards
+
+Type `study quiz 5 Business Law` in Desktop or Offline mode (or omit the
+topic for a mixed quiz). JARVIS picks up to five saved cards and presents
+them one at a time. Use `study answer: your answer`, `study quiz skip`, or
+`study quiz stop`. The result counts exact normalized matches, so review
+differently worded answers yourself. A quiz does not update review dates
+or keep a record of answers; it ends when the JARVIS bridge stops.
+
 ## Local system snapshot
 
 Type **system status** or say **PC ka status** in the Desktop or Offline HUD.

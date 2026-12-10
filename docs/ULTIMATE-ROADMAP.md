@@ -25,7 +25,7 @@ store plan, compute, internet or hardware is free or unlimited.
 | 15. E-commerce | Local INR order CSV audit. No live Shopify/WooCommerce, supplier payment, order fulfillment or account connection. |
 | 16. Business finance | CSV receipts, costs, refunds, recorded contribution and open balances. No taxes, accounting advice, transfers or financial automation. |
 | 17. Research | Bounded static public sources, notes and source-aware drafts. Opt-in local TXT/MD/PDF preview, literal search and counts, with Ollama-only excerpt summaries. No browser session scraping or broad always-on research. |
-| 18. Productivity | Draft local Markdown study notes, outlines, reports or email text. Personal Desk adds persistent notes, tasks, goals, due-date briefing and daily counts. Local flashcards support self-rated spaced review, exact-match practice and time-boxed study plans. No push reminders, email sending or full Office suite. |
+| 18. Productivity | Draft local Markdown study notes, outlines, reports or email text. Personal Desk adds persistent notes, tasks, goals, due-date briefing and daily counts. Local flashcards support self-rated spaced review, exact-match practice, multi-card quiz sessions, and time-boxed study plans. No push reminders, email sending or full Office suite. |
 | 19. Multi-agent | Bounded planner selects up to six allowlisted steps. No independent autonomous agents or execution of model-generated commands. |
 | 20. Automation | One review, local background jobs, cancellation and checkpoints. No arbitrary persistent scheduling, restart replay or automatic retry. |
 | 21. Devices | Windows desktop is the supported native target. Linux CI covers shared build/tests; no iPhone, smartwatch or remote control service. |
