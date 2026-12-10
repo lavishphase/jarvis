@@ -20,6 +20,10 @@ import { attachCloudChat, cloudMode, loadCloudKeys, makeCloudReply } from './clo
 import { createCreatorWorkflows } from './creator-workflows.mjs'
 import { createEditQueue } from './edit-queue.mjs'
 import { createWindowsApps } from './windows-apps.mjs'
+import { createInstagramWorkflow } from './instagram-workflow.mjs'
+import { createInstagramReels } from './instagram-reels.mjs'
+import { renderGraphicReel } from './graphic-reel.mjs'
+import { createStoreAudit } from './store-audit.mjs'
 import { createYouTubePrivate } from './youtube-private.mjs'
 import { createDesktopControl, desktopAuthorized } from './windows-desktop.mjs'
 import { displayServer } from './panels.mjs'
@@ -1143,6 +1147,11 @@ const RESULT_FAILURES = {
 }
 
 const mediaEditor = createEditQueue()
+const instagram = CLOUD ? createInstagramWorkflow({
+  api:createInstagramReels({token:process.env.JARVIS_INSTAGRAM_PAGE_TOKEN,version:process.env.JARVIS_INSTAGRAM_API_VERSION}),
+  reply:cloudReply,editOutput:mediaEditor.output,renderGraphic:renderGraphicReel,
+  zone:process.env.JARVIS_INSTAGRAM_TIMEZONE,
+}) : null
 wss.on('connection', (socket, request) => {
   if (CLOUD) {
     socket.send(JSON.stringify({ type: 'ready', servers: [] }))
@@ -1154,16 +1163,20 @@ wss.on('connection', (socket, request) => {
       origin: request.headers.origin, loopback: LOOPBACK,
     })
     if (desktopEnabled) {
-      const unsubscribe = mediaEditor.subscribe((panel) => {
+      const showPanel = (panel) => {
         if (socket.readyState === socket.OPEN) socket.send(JSON.stringify({ type: 'panel', panel }))
-      })
-      socket.once('close', unsubscribe)
+      }
+      const unsubEdit = mediaEditor.subscribe(showPanel)
+      const unsubInstagram = instagram.subscribe(showPanel)
+      socket.once('close', () => { unsubEdit(); unsubInstagram() })
     }
     attachCloudChat(socket, {
       reply: cloudReply,
       allowApps: LOOPBACK && localFace && process.argv.includes('--local-apps'),
       desktop: createDesktopControl({ enabled: desktopEnabled }),
       windowsApps: createWindowsApps({ enabled: desktopEnabled }),
+      instagram: desktopEnabled ? instagram.handle : undefined,
+      storeAudit: desktopEnabled ? createStoreAudit({enabled:true}) : undefined,
       editor: desktopEnabled ? mediaEditor : undefined,
       workflows: createCreatorWorkflows({ enabled: desktopEnabled, reply: cloudReply, editOutput: mediaEditor.output,
         youtube: createYouTubePrivate({ token: process.env.JARVIS_YOUTUBE_ACCESS_TOKEN }) }),

@@ -174,6 +174,83 @@ Keep JARVIS connected and your machine awake while a task is running. This
 build does not run jobs after the computer sleeps, auto-publish to Instagram,
 create accounts, or purchase or provision hosting.
 
+## Instagram Reels and posting windows
+
+Use `Start-JARVIS-Desktop.cmd`. You can generate a **local animated text
+Reel** without connecting Instagram. JARVIS drafts four lines from your brief
+with Gemini/Groq, then renders a silent vertical H.264 MP4 locally using
+FFmpeg with libass and libx264. It does not generate photorealistic footage or
+a voice-over. No model sees the local media file or Meta token. The token is used with
+Meta to verify the account; the media is sent only after a specific approval.
+
+- `Create Instagram Reel about "Lavrisez launch"` renders the local MP4.
+  For an end-to-end preparation, say
+  `Create Instagram Reel about "Lavrisez launch" and prepare upload`, or
+  add `at suggested time`. If there is no account or no supported timing
+  data, the MP4 remains available and no post is scheduled.
+- `Instagram plan for a 15-second streetwear teaser` saves a Markdown brief
+  with a hook, shot list, caption and two growth experiments.
+- `Instagram posting time` compares three-hour posting windows using the
+  median of likes plus comments on recent eligible account Reels. It needs
+  at least three distinct posting dates in each of two comparable windows
+  and excludes Reels less than 48 hours or more than 60 days old. This is a
+  test suggestion, not a claim that time caused engagement or a promise of
+  reach. The machine's timezone is used unless configured.
+- `Prepare Instagram reel "clip.mp4" about "product teaser"` uses a local
+  Videos MP4 up to 32 MiB and drafts a caption. To supply the exact caption,
+  use `with caption "your caption"` instead of `about`. You can also
+  use `Prepare Instagram edit EDIT_ID` or `Prepare Instagram generated reel`.
+- Publishing requires the displayed `Instagram confirm 123456` command,
+  after reviewing the **account, file, caption, disclosure and time**.
+  This publishes a Reel through Meta, not a private draft. Add
+  `at "2026-12-11T19:00+05:30"` with your own future date and offset to
+  schedule 1 minute to 24 hours ahead. JARVIS must keep running and the PC
+  must remain awake; jobs are in memory, and a missed window of more than
+  two minutes is not retried. If a publish response is unclear, check the
+  profile rather than posting again. Use `Instagram status`, `Instagram
+  reel status` or `Instagram cancel` for the corresponding job.
+- Generated motion-graphics Reels automatically include Meta's AI disclosure
+  flag. To flag an externally AI-generated MP4, add `with AI disclosure`
+  to the prepare command.
+
+**Connect for publishing:** This path uses the [Meta content publishing API](https://developers.facebook.com/documentation/instagram-platform/content-publishing)
+with Facebook Login for Business and a Facebook Page token linked to an
+eligible Instagram professional (Business or Creator) account. Your Meta app
+and token need the applicable publishing permissions and access level,
+including `instagram_basic`, `instagram_content_publish` and
+`pages_read_engagement` for this path. Approval requirements can differ for
+accounts the app does not own or manage. Add only the local token to
+`.env.local` as `JARVIS_INSTAGRAM_PAGE_TOKEN` and restart. Optional:
+`JARVIS_INSTAGRAM_TIMEZONE=Asia/Kolkata` and `JARVIS_INSTAGRAM_API_VERSION=v27.0`.
+Never put a token in chat, GitHub or a `VITE_` variable. This build does not
+perform Meta sign-in, refresh the token, pay for ads, buy followers, or
+automatically publish other brands' content.
+
+### Local dropshipping order audit
+
+Say `store template` to create a blank CSV in `~/JARVIS/store-inbox`. Copy it to
+`orders.csv` and fill one row per order. Keep only the template columns; do not
+include names, phone numbers, email addresses, delivery addresses or payment
+details. Use a non-personal order ID, a date in `YYYY-MM-DD`, and these values:
+
+- Payment status: `unpaid`, `partial`, or `paid`, measured against gross receipts
+  **before** refunds.
+- Fulfillment status: `pending`, `fulfilled`, `cancelled`, or `returned`.
+- Enter every amount in INR without a currency sign or commas: order total,
+  gross received, supplier costs, shipping, fees, allocated ad cost, and refund.
+  Use explicit `0` for no amount. Do not infer or invent a cost; reconcile missing
+  figures before running the audit.
+
+Say `store audit orders.csv` (or `"orders.csv" ka order audit karo`). With a valid file,
+JARVIS saves a Markdown report in `~/JARVIS/store-reports`. It shows gross order
+value, amounts received and refunded, active-order balance, itemized recorded
+costs, payment and fulfillment buckets, and exceptions. The contribution number
+is **received minus refunds and entered costs**, not accounting profit. A negative
+figure may reflect unpaid orders whose costs have already been incurred. The
+report refers to order record numbers rather than customer/order identifiers.
+There is no store or supplier connection, no model or network call for the audit,
+and no purchases, payments, or changes to orders.
+
 ## Requirements (Claude Code mode)
 
 **In one line:** a Claude Code subscription, plus two free things every computer
