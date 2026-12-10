@@ -251,6 +251,45 @@ report refers to order record numbers rather than customer/order identifiers.
 There is no store or supplier connection, no model or network call for the audit,
 and no purchases, payments, or changes to orders.
 
+## YouTube / Instagram SEO and optional vidIQ research
+
+From `Start-JARVIS-Desktop.cmd`, say `YouTube SEO for a Lavrisez streetwear
+teaser` or `Instagram SEO for a streetwear Reel`. The local report contains
+draft titles or captions, a hook, cover or thumbnail text, and a growth
+experiment. It uses your existing Gemini/Groq setup, **not vidIQ credits**.
+An unresearched draft does not contain verified search volume, trend claims,
+or traffic predictions.
+
+For live research, create a **read-only API key** under
+[vidIQ Account Settings → MCP](https://support.vidiq.com/en/articles/15082430-vidiq-mcp)
+and put it in your local `.env.local` as `VIDIQ_API_KEY`. Restart JARVIS and
+say `vidIQ status`. Never paste the key into chat or GitHub. The connector
+uses [vidIQ's official MCP endpoint](https://github.com/vid-io/vidiq-mcp)
+only. Tools available depend on the account. No paid plan, subscription,
+credits purchase or plan upgrade is started by JARVIS.
+
+- `vidIQ balance` reads the reported credit balance without starting research.
+- `vidIQ YouTube keywords for streetwear jackets` prepares one keyword call.
+- `vidIQ Instagram Reels for streetwear audience "streetwear buyers"`
+  prepares one breakout search. The official tool can return both Instagram
+  and TikTok; unlabelled or TikTok entries are not called Instagram evidence.
+- `vidIQ YouTube SEO for streetwear jackets` or
+  `vidIQ Instagram SEO for streetwear audience "streetwear buyers"`
+  also produces a draft after the research. If supported data is returned,
+  JARVIS sends at most five labelled public keyword/Reel signals to your
+  configured chat model. The complete result stays in a local text report.
+  If no labelled evidence is available, drafts are hypotheses only.
+- Review the topic and audience on the HUD, then say the displayed
+  `vidIQ confirm 123456` command to approve **one** call. It can use the
+  account's shared vidIQ credits even on the Free plan. `vidIQ cancel`
+  clears an unconfirmed request. A submitted call may already use credits
+  even if interrupted; errors are not retried automatically.
+
+This connector does not read private channel analytics, copy trending clips,
+publish content or change metadata. Use the separate approved publishing flow
+if needed. Research and experiments can inform creative decisions; neither
+is a guarantee of virality.
+
 ## Requirements (Claude Code mode)
 
 **In one line:** a Claude Code subscription, plus two free things every computer

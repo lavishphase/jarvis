@@ -8,6 +8,7 @@ import { editIntent } from './edit-queue.mjs'
 import { appIntent } from './windows-apps.mjs'
 import { instagramIntent } from './instagram-workflow.mjs'
 import { storeIntent } from './store-audit.mjs'
+import { socialSeoIntent } from './social-seo.mjs'
 
 const providers = [
   { name: 'Gemini', key: 'GEMINI_API_KEY', model: 'JARVIS_GEMINI_MODEL', defaultModel: 'gemini-4-hydrogen', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' },
@@ -31,7 +32,7 @@ export function loadCloudKeys(path = '.env.local', env = process.env) {
   if (env.JARVIS_YOUTUBE_ACCESS_TOKEN === undefined && typeof values.JARVIS_YOUTUBE_ACCESS_TOKEN === 'string') {
     env.JARVIS_YOUTUBE_ACCESS_TOKEN = values.JARVIS_YOUTUBE_ACCESS_TOKEN
   }
-  for (const key of ['JARVIS_INSTAGRAM_PAGE_TOKEN','JARVIS_INSTAGRAM_API_VERSION','JARVIS_INSTAGRAM_TIMEZONE']) {
+  for (const key of ['JARVIS_INSTAGRAM_PAGE_TOKEN','JARVIS_INSTAGRAM_API_VERSION','JARVIS_INSTAGRAM_TIMEZONE','VIDIQ_API_KEY']) {
     if (env[key] === undefined && typeof values[key] === 'string') env[key] = values[key]
   }
 }
@@ -158,7 +159,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit } = {}) {
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -177,6 +178,7 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
     const question = msg.text.trim().slice(0, 8000)
+    const seo = socialSeoIntent(question)
     const ig = instagramIntent(question)
     const store = storeIntent(question)
     const edit = editIntent(question)
@@ -185,10 +187,10 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const app = localApp(question)
     const installed = app ? null : appIntent(question)
     try {
-      if (ig || store) {
-        const handler = ig ? instagram : storeAudit
+      if (seo || ig || store) {
+        const handler = seo ? socialSeo : (ig ? instagram : storeAudit)
         const { answer, panel } = handler
-          ? await handler(ig ?? store, turn.signal)
+          ? await handler(seo ?? ig ?? store, turn.signal)
           : { answer: 'Open Start-JARVIS-Desktop.cmd to use this local workflow.' }
         if (panel) emit({ type:'panel',panel })
         emit({ type:'text',delta:answer })
