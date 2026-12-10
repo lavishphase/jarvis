@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { runStudy, studyHelp, validCards } from './study-cards.mjs'
 
 const KINDS = ['note', 'todo', 'goal']
 const LIMIT = 300
@@ -13,10 +14,12 @@ const deskHelp = [
   'desk list [note|todo|goal] · desk find: KEYWORD · desk show ID',
   'desk done ID · desk reopen ID · desk remove ID',
   'desk today · desk report · desk help',
+  'study help · offline flashcards and review',
 ].join('\n')
 
 export function personalDeskIntent(input) {
   const text = input.trim().replace(/^(?:hey\s+)?jarvis[, :]\s*/i, '')
+  if (/^study(?:$|\s+(?:help|add:|(?:due|next|stats|check|reveal|rate|plan)(?:\s|$)))/i.test(text)) return 'study ' + (text.slice(5).trim() || 'help')
   if (/^desk\b/i.test(text)) return text.slice(4).trim() || 'help'
   const aliases = [
     [/^(?:yaad rakh(?:o|na)?|note likh(?:o)?):\s*(.*)$/i, 'note'],
@@ -31,7 +34,7 @@ export function personalDeskIntent(input) {
   return null
 }
 
-const dateValid = (str) => /^\d{4}-\d{2}-\d{2}$/.test(str)
+const dateValid = (str) => typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str)
   && Number.isFinite(Date.parse(str)) && new Date(str).toISOString().slice(0, 10) === str
 const dateLocal = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
   .map((part, i) => String(part).padStart(i === 0 ? 4 : 2, '0')).join('-')
@@ -43,7 +46,8 @@ const rows = (items, empty) => items.length
   : empty
 
 function validState(state) {
-  if (state?.version !== 1 || !Array.isArray(state.items) || state.items.length > LIMIT) return false
+  if (state?.version !== 1 || !Array.isArray(state.items) || state.items.length > LIMIT
+    || ('cards' in state && !validCards(state.cards, dateValid))) return false
   const ids = new Set()
   return state.items.every((r) => {
     if (!r || typeof r.id !== 'string' || !/^[0-9a-f]{8}$/.test(r.id) || ids.has(r.id)
@@ -86,6 +90,19 @@ export function createPersonalDesk({ root = join(homedir(), 'JARVIS', 'personal-
   }
 
   const execute = async (cmd, signal) => {
+    const study = cmd.match(/^study\s+([\s\S]+)$/i)
+    if (study) {
+      if (/^help$/i.test(study[1])) return answer(studyHelp)
+      const state = await load()
+      signal.throwIfAborted()
+      const result = runStudy(study[1], state, clock, (records) => {
+        let id
+        do { id = randomUUID().slice(0, 8) } while (records.some((card) => card.id === id))
+        return id
+      })
+      if (result.changed) await save(state, signal)
+      return answer(result.text)
+    }
     if (cmd.toLowerCase() === 'help') return answer(deskHelp)
     const add = cmd.match(/^(note|todo|goal)\s+add:\s*([\s\S]+)$/i)
     const list = cmd.match(/^list(?:\s+(note|todo|goal))?$/i)

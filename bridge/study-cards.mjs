@@ -1,0 +1,109 @@
+export const CARD_LIMIT = 350
+const intervals = [1, 3, 7, 14, 30, 60]
+const field = (s, max) => typeof s === 'string' && s.trim().length > 0 && s.length <= max
+const dateKey = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+  .map((n, i) => String(n).padStart(i ? 2 : 4, '0')).join('-')
+const future = (now, days) => {
+  const date = new Date(now)
+  date.setDate(date.getDate() + days)
+  return dateKey(date)
+}
+const normalize = (s) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ')
+const answer = (text, changed = false) => ({ text, changed })
+const head = (card) => `[${card.id}] ${card.topic} · ${card.question}`
+export const studyHelp = [
+  'study add: Topic | Question | Answer',
+  'study due [Topic] · study next [Topic] · study stats [Topic]',
+  'study check ID: Your answer · study reveal ID',
+  'study rate ID again|good · study plan MINUTES [Topic]',
+  'study help',
+].join('\n')
+
+export function validCards(cards, dateValid) {
+  if (!Array.isArray(cards) || cards.length > CARD_LIMIT) return false
+  const seen = new Set()
+  return cards.every((card) => {
+    if (!card || typeof card.id !== 'string' || !/^[0-9a-f]{8}$/.test(card.id) || seen.has(card.id)
+      || !field(card.topic, 60) || !field(card.question, 300) || !field(card.answer, 1000)
+      || !dateValid(card.due) || !Number.isInteger(card.stage) || card.stage < 0 || card.stage > intervals.length) return false
+    seen.add(card.id)
+    return true
+  })
+}
+
+export function runStudy(cmd, state, clock, makeId) {
+  if (/^help$/i.test(cmd)) return answer(studyHelp)
+  const now = clock()
+  const today = dateKey(now)
+  const cards = state.cards ?? []
+  const add = cmd.match(/^add:\s*([\s\S]*)$/i)
+  if (add) {
+    const parts = add[1].split('|').map((part) => part.trim())
+    const [topic, question, correct] = parts
+    if (parts.length !== 3 || !field(topic, 60) || !field(question, 300) || !field(correct, 1000)) {
+      return answer('Use study add: Topic | Question | Answer (up to 60, 300 and 1,000 characters).')
+    }
+    if (cards.some((c) => normalize(c.topic) === normalize(topic) && normalize(c.question) === normalize(question))) {
+      return answer('That question is already in this topic.')
+    }
+    if (cards.length >= CARD_LIMIT) return answer('The local flashcard deck is full.')
+    const card = { id: makeId(cards), topic, question, answer: correct, due: today, stage: 0 }
+    state.cards = cards
+    cards.push(card)
+    return answer('Flashcard saved locally.\n' + head(card), true)
+  }
+  const plan = cmd.match(/^plan\s+([0-9]{1,3})(?:\s+(.{1,60}))?$/i)
+  if (plan) {
+    const minutes = Number(plan[1])
+    if (minutes < 10 || minutes > 180) return answer('Choose 10 to 180 study minutes.')
+    const due = cards.filter((c) => c.due <= today && (!plan[2] || normalize(c.topic) === normalize(plan[2])))
+    const review = due.length ? Math.min(Math.ceil(minutes / 2), due.length * 2) : 0
+    const recap = Math.max(2, Math.round(minutes * 0.15))
+    const lines = [
+      `Study session · ${minutes} min${plan[2] ? ' · ' + plan[2] : ''}`,
+      ...(review ? [`${review} min: Recall up to ${Math.min(due.length, Math.ceil(review / 2))} due cards (study next${plan[2] ? ' ' + plan[2] : ''}).`] : []),
+      `${minutes - review - recap} min: Study your notes and write an example from memory.`,
+      `${recap} min: Recap what you missed and add new flashcards.`,
+    ]
+    return answer(lines.join('\n'))
+  }
+  const read = cmd.match(/^(due|next|stats)(?:\s+(.{1,60}))?$/i)
+  if (read) {
+    const list = cards.filter((c) => !read[2] || normalize(c.topic) === normalize(read[2]))
+    const due = list.filter((c) => c.due <= today).sort((a, b) => a.due.localeCompare(b.due))
+    const op = read[1].toLowerCase()
+    if (op === 'stats') {
+      const upcoming = list.filter((c) => c.due > today).map((c) => c.due).sort()[0]
+      return answer(`Flashcards: ${list.length} · Due: ${due.length} · Scheduled: ${list.length - due.length}`
+        + (upcoming ? ` · Next review: ${upcoming}` : ''))
+    }
+    if (!due.length) return answer('No flashcards due for this selection.')
+    if (op === 'next') return answer(head(due[0]) + `\nReply with: study check ${due[0].id}: YOUR ANSWER`)
+    return answer(`${due.length} due\n` + due.slice(0, 12).map(head).join('\n'))
+  }
+  const check = cmd.match(/^check\s+([0-9a-f]{8}):\s*([\s\S]{1,1000})$/i)
+  const reveal = cmd.match(/^reveal\s+([0-9a-f]{8})$/i)
+  const grade = cmd.match(/^rate\s+([0-9a-f]{8})\s+(again|good)$/i)
+  const match = check ?? reveal ?? grade
+  if (!match) return answer('Unknown study command.\n' + studyHelp)
+  const card = cards.find((c) => c.id === match[1].toLowerCase())
+  if (!card) return answer('No flashcard with that ID.')
+  const rating = `\nRate it: study rate ${card.id} again OR study rate ${card.id} good`
+  if (check) {
+    if (normalize(check[2]) === normalize(card.answer)) {
+      return answer('Matches your saved answer.' + rating)
+    }
+    return answer('Not an exact match. A differently worded answer may still be right.\nSaved answer: ' + card.answer + rating)
+  }
+  if (reveal) return answer('Saved answer: ' + card.answer + rating)
+  if (card.due > today) return answer('Already scheduled for ' + card.due + '.')
+  if (grade[2].toLowerCase() === 'again') {
+    if (card.stage === 0 && card.due === today) return answer('This card stays due today.')
+    card.stage = 0
+    card.due = today
+  } else {
+    card.due = future(now, intervals[Math.min(card.stage, intervals.length - 1)])
+    card.stage = Math.min(card.stage + 1, intervals.length)
+  }
+  return answer('Next review: ' + card.due, true)
+}
