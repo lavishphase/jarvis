@@ -97,6 +97,13 @@ Opening a program is not the same as integrating with its API or signing into
 its accounts. For already-open windows, the existing **desktop windows**,
 **desktop select** and keyboard/mouse commands still work.
 
+## Local system snapshot
+
+Type **system status** or say **PC ka status** in the Desktop or Offline HUD.
+JARVIS measures CPU activity over a short sample and shows logical CPUs, free
+and total RAM, home-drive space and system uptime. Refresh by asking again.
+It does not change settings or send hardware information to model providers.
+
 ## Read and search documents locally
 
 Place ordinary files directly in `%USERPROFILE%\JARVIS\Documents` (create the

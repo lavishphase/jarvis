@@ -10,6 +10,7 @@ import { instagramIntent } from './instagram-workflow.mjs'
 import { storeIntent } from './store-audit.mjs'
 import { socialSeoIntent } from './social-seo.mjs'
 import { footageIntent } from './footage-tools.mjs'
+import { systemStatusIntent } from './system-status.mjs'
 import { localDocumentsIntent } from './local-documents.mjs'
 import { personalDeskIntent } from './personal-desk.mjs'
 import { websiteIntent } from './public-web.mjs'
@@ -165,7 +166,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments } = {}) {
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments, systemStatus } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -195,6 +196,14 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const app = localApp(question)
     const installed = app ? null : appIntent(question)
     try {
+      if (systemStatusIntent(question)) {
+        const {answer,panel} = systemStatus ? await systemStatus(turn.signal)
+          : {answer:'Open Start-JARVIS-Desktop.cmd or Start-JARVIS-Offline.cmd to view local system status.'}
+        if (panel) emit({type:'panel',panel})
+        emit({type:'text',delta:answer})
+        emit({type:'done',text:answer,costUsd:null})
+        return
+      }
       const doc = localDocumentsIntent(question)
       if (doc) {
         const { answer, panel } = localDocuments

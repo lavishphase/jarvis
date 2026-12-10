@@ -214,3 +214,17 @@ test('document requests and results are not sent to cloud providers or retained 
     assert.deepEqual(calls, [['Hi there']])
   }
 })
+
+test('system hardware details route only to the authorized private HUD', async () => {
+  for (const enabled of [false,true]) {
+    const {socket,ask} = fakeSocket()
+    const frames = []
+    socket.on('frame',frame => frames.push(frame))
+    attachCloudChat(socket,{reply:() => assert.fail('System status should not reach a provider'),
+      systemStatus:enabled ? async () => ({answer:'Snapshot ready',panel:{title:'CPU',html:'Stats'}}) : undefined})
+    ask('status','PC ka status')
+    await new Promise(setImmediate)
+    assert.equal(frames.some(frame => frame.type === 'panel'),enabled)
+    assert.match(frames.find(frame => frame.type === 'done').text,enabled ? /Snapshot/ : /Desktop/)
+  }
+})
