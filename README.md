@@ -744,3 +744,24 @@ per profile. Don't put passwords or API keys in it. Due dates appear on
 request, not as scheduled push notifications. To back up the desk, close the
 bridge and copy the JSON file; restore it to the same location while the bridge
 is closed.
+
+### Offline footage tools
+
+Use the Desktop or Offline launcher with FFmpeg and ffprobe on PATH. Place the
+clip directly in your Videos folder. These commands never upload the video or
+send it to an AI model. They create new files under `Videos/JARVIS-footage-*`.
+
+| Command | Result |
+| --- | --- |
+| `footage inspect "talk.mp4"` | Duration, resolution and codec info |
+| `footage scenes "talk.mp4"` | Estimated scene-change timestamps, plus a JSON report |
+| `footage silence "talk.mp4"` | Intervals below −35 dB for at least half a second |
+| `footage trim pauses "talk.mp4"` | Trims quiet ends only, preserving a short cushion and leaving interior pauses |
+| `footage thumbnail "talk.mp4"` | JPEG from the middle of the clip |
+| `footage audio "talk.mp4"` | First audio track exported to WAV |
+| `footage vertical "talk.mp4"` | Padded 720×1280 MP4 without cropping away the frame |
+
+Analysis and exports accept clips up to three minutes, 500 MB and 8.85
+megapixels per frame. Cut and silence markers are estimates; check them before
+publishing. The original footage is not modified. See the [FFmpeg filter
+reference](https://ffmpeg.org/ffmpeg-filters.html#scdet) for scene detection.
