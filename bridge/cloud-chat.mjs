@@ -9,6 +9,9 @@ import { appIntent } from './windows-apps.mjs'
 import { instagramIntent } from './instagram-workflow.mjs'
 import { storeIntent } from './store-audit.mjs'
 import { socialSeoIntent } from './social-seo.mjs'
+import { websiteIntent } from './public-web.mjs'
+import { websiteHelpNeeded } from './website-workflow.mjs'
+import { workbenchIntent } from './task-workbench.mjs'
 
 const providers = [
   { name: 'Gemini', key: 'GEMINI_API_KEY', model: 'JARVIS_GEMINI_MODEL', defaultModel: 'gemini-4-hydrogen', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' },
@@ -32,7 +35,7 @@ export function loadCloudKeys(path = '.env.local', env = process.env) {
   if (env.JARVIS_YOUTUBE_ACCESS_TOKEN === undefined && typeof values.JARVIS_YOUTUBE_ACCESS_TOKEN === 'string') {
     env.JARVIS_YOUTUBE_ACCESS_TOKEN = values.JARVIS_YOUTUBE_ACCESS_TOKEN
   }
-  for (const key of ['JARVIS_INSTAGRAM_PAGE_TOKEN','JARVIS_INSTAGRAM_API_VERSION','JARVIS_INSTAGRAM_TIMEZONE','VIDIQ_API_KEY']) {
+  for (const key of ['JARVIS_INSTAGRAM_PAGE_TOKEN','JARVIS_INSTAGRAM_API_VERSION','JARVIS_INSTAGRAM_TIMEZONE','VIDIQ_API_KEY','JARVIS_OLLAMA_MODEL']) {
     if (env[key] === undefined && typeof values[key] === 'string') env[key] = values[key]
   }
 }
@@ -159,7 +162,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo } = {}) {
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -178,6 +181,8 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
     const question = msg.text.trim().slice(0, 8000)
+    const task = workbenchIntent(question)
+    const site = websiteIntent(question) ?? (!task && websiteHelpNeeded(question) ? {op:'help'} : null)
     const seo = socialSeoIntent(question)
     const ig = instagramIntent(question)
     const store = storeIntent(question)
@@ -222,6 +227,16 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
         if (panel) emit({ type: 'panel', panel })
         emit({ type: 'text', delta: answer })
         emit({ type: 'done', text: answer, costUsd: null })
+        return
+      }
+      if (site || (task && (!installed || /\b(and|aur|then|phir|fir)\b/i.test(task.goal??'')) && !app)) {
+        const handler=site ? website : taskWorkbench
+        const {answer,panel}=handler
+          ? await handler(site??task,turn.signal)
+          : {answer:'Open Start-JARVIS-Desktop.cmd to use this local workflow.'}
+        if(panel)emit({type:'panel',panel})
+        emit({type:'text',delta:answer})
+        emit({type:'done',text:answer,costUsd:null})
         return
       }
       if (app) {

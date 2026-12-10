@@ -10,7 +10,24 @@ try {
     if ([string]::IsNullOrWhiteSpace($raw) -or $raw.Length -gt 16000) { throw 'Invalid request.' }
     $req = $raw | ConvertFrom-Json
     $raw = $null
-    if ($req.op -notin @('check','windows','screenshot','type','press','mouse','scroll','focus','apps-search','apps-launch')) { throw 'Unknown request.' }
+    if ($req.op -notin @('check','windows','screenshot','type','press','mouse','scroll','focus','apps-search','apps-launch','site-open')) { throw 'Unknown request.' }
+    if ($req.op -eq 'site-open') {
+        $phase = 'browser'
+        $uri = [Uri]::new([string]$req.url, [UriKind]::Absolute)
+        if ($uri.Scheme -ne 'https' -or -not $uri.IsDefaultPort -or $uri.UserInfo -or
+            $uri.Query -or $uri.Fragment -or $uri.HostNameType -ne [UriHostNameType]::Dns -or
+            $uri.Host -notmatch '\.' -or $uri.Host -match '(^|\.)(local|localhost|internal|intranet|home\.arpa)$') {
+            throw 'A public HTTPS site is required.'
+        }
+        # A single verified HTTPS URI goes to the Windows browser association,
+        # never to cmd.exe or PowerShell interpretation.
+        $start = New-Object System.Diagnostics.ProcessStartInfo
+        $start.FileName = $uri.AbsoluteUri
+        $start.UseShellExecute = $true
+        [System.Diagnostics.Process]::Start($start) | Out-Null
+        Write-Result @{ok=$true}
+        exit 0
+    }
     if ($req.op -in @('apps-search','apps-launch')) {
         $phase = 'catalog'
         if (-not (Get-Command Get-StartApps -ErrorAction SilentlyContinue)) {

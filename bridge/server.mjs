@@ -16,7 +16,7 @@
  */
 
 import { WebSocketServer } from 'ws'
-import { attachCloudChat, cloudMode, loadCloudKeys, makeCloudReply } from './cloud-chat.mjs'
+import { attachCloudChat, cloudMode, loadCloudKeys, makeCloudReply, localApp, launchLocalApp } from './cloud-chat.mjs'
 import { createCreatorWorkflows } from './creator-workflows.mjs'
 import { createEditQueue } from './edit-queue.mjs'
 import { createWindowsApps } from './windows-apps.mjs'
@@ -26,6 +26,10 @@ import { renderGraphicReel } from './graphic-reel.mjs'
 import { createStoreAudit } from './store-audit.mjs'
 import { createSocialSeo } from './social-seo.mjs'
 import { createVidIQResearch } from './vidiq-mcp.mjs'
+import { createTaskWorkbench } from './task-workbench.mjs'
+import { makeOllamaReply } from './local-ollama.mjs'
+import { createWebsiteWorkflow } from './website-workflow.mjs'
+import { readPublicPage } from './public-web.mjs'
 import { createYouTubePrivate } from './youtube-private.mjs'
 import { createDesktopControl, desktopAuthorized } from './windows-desktop.mjs'
 import { displayServer } from './panels.mjs'
@@ -48,8 +52,9 @@ import {
 } from './policy.mjs'
 
 loadCloudKeys()
-const CLOUD = cloudMode()
-const cloudReply = CLOUD ? makeCloudReply() : null
+const LOCAL_ONLY = process.env.JARVIS_LOCAL_ONLY === '1'
+const CLOUD = LOCAL_ONLY || cloudMode()
+const cloudReply = LOCAL_ONLY ? makeOllamaReply({model:process.env.JARVIS_OLLAMA_MODEL ?? 'qwen3:4b'}) : CLOUD ? makeCloudReply() : null
 const { query } = CLOUD ? {} : await import('@anthropic-ai/claude-agent-sdk')
 
 const PORT = Number(process.env.JARVIS_BRIDGE_PORT ?? 8787)
@@ -519,6 +524,7 @@ const SYSTEM_PROMPT = [
  * never sees it: it POSTs text to /tts here and gets audio back.
  */
 function elevenKey() {
+  if (LOCAL_ONLY) return null
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
   if (CLOUD) return null
   try {
@@ -754,6 +760,12 @@ const handleRequest = async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, cors)
     return res.end()
+  }
+
+  if (LOCAL_ONLY && /^\/(img|media|page|tts|stt)(?:[?]|$)/.test(req.url ?? '')) {
+    res.writeHead(403, { ...cors, 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ error: 'JARVIS offline text mode disables external media and speech providers.' }))
+    return
   }
 
   if (req.method === 'GET' && req.url === '/health') {
@@ -1108,7 +1120,7 @@ if (!LOOPBACK) {
 console.log(
   `[jarvis] speech ${elevenKey() ? 'via ElevenLabs (key from MCP config)' : 'using browser fallback voice'}`,
 )
-console.log(CLOUD ? '[jarvis] AI: Gemini first, Groq fallback; no Claude login' : `[jarvis] model ${MODEL} · effort ${EFFORT}`)
+console.log(LOCAL_ONLY ? '[jarvis] AI: local Ollama only; no cloud fallback' : CLOUD ? '[jarvis] AI: Gemini first, Groq fallback; no Claude login' : `[jarvis] model ${MODEL} · effort ${EFFORT}`)
 console.log(
   `[jarvis] MCP servers from config: ${Object.keys(MCP_SERVERS).join(', ') || 'none'}` +
     (ACCOUNT_CONNECTORS ? ' · account connectors ON' : ' · account connectors off'),
@@ -1149,8 +1161,16 @@ const RESULT_FAILURES = {
 }
 
 const mediaEditor = createEditQueue()
+const storeAudit = createStoreAudit({enabled:true})
+const website = LOCAL_ONLY ? {
+  handle:async()=>({answer:'Web access is off in JARVIS offline text mode.'}),
+  openWebsite:async()=>({done:false,answer:'Web access is off in JARVIS offline text mode.'}),
+} : CLOUD ? createWebsiteWorkflow({reply:cloudReply}) : null
+const taskWorkbench = CLOUD ? createTaskWorkbench({
+  reply:cloudReply,readPage:readPublicPage,renderReel:renderGraphicReel,auditStore:storeAudit,allowWeb:!LOCAL_ONLY,
+}) : null
 const instagram = CLOUD ? createInstagramWorkflow({
-  api:createInstagramReels({token:process.env.JARVIS_INSTAGRAM_PAGE_TOKEN,version:process.env.JARVIS_INSTAGRAM_API_VERSION}),
+  api:createInstagramReels({token:LOCAL_ONLY ? undefined : process.env.JARVIS_INSTAGRAM_PAGE_TOKEN,version:process.env.JARVIS_INSTAGRAM_API_VERSION}),
   reply:cloudReply,editOutput:mediaEditor.output,renderGraphic:renderGraphicReel,
   zone:process.env.JARVIS_INSTAGRAM_TIMEZONE,
 }) : null
@@ -1170,21 +1190,38 @@ wss.on('connection', (socket, request) => {
       }
       const unsubEdit = mediaEditor.subscribe(showPanel)
       const unsubInstagram = instagram.subscribe(showPanel)
-      socket.once('close', () => { unsubEdit(); unsubInstagram() })
+      const unsubTask = taskWorkbench.subscribe(showPanel)
+      socket.once('close', () => { unsubEdit(); unsubInstagram(); unsubTask() })
     }
+    const windowsApps = createWindowsApps({enabled:desktopEnabled})
+    const managedTask = desktopEnabled ? taskWorkbench.forConnection({
+      openWebsite: website.openWebsite,
+      openApp: async (name,signal) => {
+        signal.throwIfAborted()
+        const builtIn=localApp('open '+name)
+        if(builtIn){
+          try{await launchLocalApp(builtIn);return {done:true,answer:'Opened '+builtIn+'.'}}
+          catch{return {done:false,answer:'The named app did not open.'}}
+        }
+        const result=await windowsApps({op:'open',name},signal)
+        return {...result,done:/^I asked Windows to open /i.test(result.answer)}
+      },
+    }) : undefined
     attachCloudChat(socket, {
       reply: cloudReply,
       allowApps: LOOPBACK && localFace && process.argv.includes('--local-apps'),
       desktop: createDesktopControl({ enabled: desktopEnabled }),
-      windowsApps: createWindowsApps({ enabled: desktopEnabled }),
+      windowsApps,
+      taskWorkbench: managedTask,
+      website: desktopEnabled ? website.handle : undefined,
       instagram: desktopEnabled ? instagram.handle : undefined,
-      storeAudit: desktopEnabled ? createStoreAudit({enabled:true}) : undefined,
+      storeAudit: desktopEnabled ? storeAudit : undefined,
       socialSeo: desktopEnabled ? createSocialSeo({
-        research:createVidIQResearch({apiKey:process.env.VIDIQ_API_KEY}),reply:cloudReply,
+        research:createVidIQResearch({apiKey:LOCAL_ONLY ? undefined : process.env.VIDIQ_API_KEY}),reply:cloudReply,
       }) : undefined,
       editor: desktopEnabled ? mediaEditor : undefined,
       workflows: createCreatorWorkflows({ enabled: desktopEnabled, reply: cloudReply, editOutput: mediaEditor.output,
-        youtube: createYouTubePrivate({ token: process.env.JARVIS_YOUTUBE_ACCESS_TOKEN }) }),
+        youtube: createYouTubePrivate({ token: LOCAL_ONLY ? undefined : process.env.JARVIS_YOUTUBE_ACCESS_TOKEN }) }),
     })
     return
   }

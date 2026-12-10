@@ -13,7 +13,7 @@ if not exist "node_modules\vite\bin\vite.js" (
     exit /b 1
   )
 )
-if not exist ".env.local" if not defined GEMINI_API_KEY if not defined GROQ_API_KEY (
+if not defined JARVIS_LOCAL_ONLY if not exist ".env.local" if not defined GEMINI_API_KEY if not defined GROQ_API_KEY (
   >".env.local" echo GEMINI_API_KEY=
   >>".env.local" echo GROQ_API_KEY=
   echo Paste your existing keys into the local file in Notepad and save it.
