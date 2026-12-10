@@ -1,6 +1,6 @@
 import { createSdkMcpServer, tool } from '@anthropic-ai/claude-agent-sdk'
 import { mkdir, open, realpath } from 'node:fs/promises'
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { basename, isAbsolute, join, relative } from 'node:path'
 import { z } from 'zod'
 
 const MAX_SUMMARY_BYTES = 2 * 1024 * 1024
@@ -25,6 +25,7 @@ export async function saveSummary({ workspace, filename, content }) {
     raw.includes('/') ||
     raw.includes('\\') ||
     !SAFE_NAME.test(raw) ||
+    /[. ]$/.test(raw) ||
     /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(raw)
   ) {
     throw new Error('Use a simple summary filename without a folder path.')
