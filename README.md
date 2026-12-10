@@ -97,6 +97,25 @@ Opening a program is not the same as integrating with its API or signing into
 its accounts. For already-open windows, the existing **desktop windows**,
 **desktop select** and keyboard/mouse commands still work.
 
+## Read and search documents locally
+
+Place ordinary files directly in `%USERPROFILE%\JARVIS\Documents` (create the
+folder if needed). In the Desktop or Offline HUD, type:
+
+- `docs preview "Business Law.pdf"` shows a local text preview.
+- `docs find "consideration" in "Business Law.pdf"` shows up to 12 matching
+  lines. Line numbers refer to extracted text, not PDF page numbers.
+- `docs stats "revision.md"` counts extracted lines and words.
+- `docs summarize "revision.md"` drafts a summary of a bounded excerpt using
+  your local Ollama model. It is disabled except in **Start-JARVIS-Offline.cmd**.
+
+TXT and Markdown use UTF-8 and can be up to 512 KB. Text-based PDFs can be
+up to 12 MB; install Poppler and add `pdftotext` to PATH, then restart JARVIS.
+Only the first 30 pages are read; scans without embedded text need separate
+OCR. The commands are read-only, and document contents do not go to a cloud
+model or get added to chat history. Type these commands if you do not want
+their filenames or search terms sent to your browser’s dictation service.
+
 ## Multi-clip video editor
 
 Open `Start-JARVIS-Desktop.cmd` with a full [FFmpeg](https://ffmpeg.org/download.html)
