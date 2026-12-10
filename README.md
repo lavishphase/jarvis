@@ -721,3 +721,26 @@ localhost; do not expose port 8787 to the public internet.
 GitHub Actions now checks the test suite and production frontend build on
 Windows, macOS, and Linux with Node.js 20, 22, and 24 for pushes to the
 development branches and pull requests to `main`.
+
+### Local Personal Desk
+
+The Desktop and Offline launchers include a private-by-design notebook, to-do
+list and goal tracker. These commands use no AI credits, work without an Ollama
+model once the HUD is open, and do not feed the saved entries into model chat.
+
+| Ask JARVIS | What it does |
+| --- | --- |
+| `Jarvis, yaad rakh: Keep the HUD blue` | Saves a local note |
+| `desk todo add: Revise Sale of Goods \| due 2026-12-11` | Adds a task with an optional local-date deadline |
+| `desk goal add: Finish exam revision` | Adds a goal |
+| `desk list note`, `desk find: revision`, `desk show ID` | Lists, searches or reads entries |
+| `desk done ID`, `desk reopen ID`, `desk remove ID` | Updates or deletes the exact entry |
+| `aaj ke kaam`, `desk report` | Shows due/overdue work or daily counts |
+
+Use the eight-character ID shown in square brackets, without the brackets.
+The file `%USERPROFILE%\JARVIS\personal-desk\desk.json` persists across
+restarts. It is **not encrypted** and is intended for one running bridge
+per profile. Don't put passwords or API keys in it. Due dates appear on
+request, not as scheduled push notifications. To back up the desk, close the
+bridge and copy the JSON file; restore it to the same location while the bridge
+is closed.

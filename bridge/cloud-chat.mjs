@@ -9,6 +9,7 @@ import { appIntent } from './windows-apps.mjs'
 import { instagramIntent } from './instagram-workflow.mjs'
 import { storeIntent } from './store-audit.mjs'
 import { socialSeoIntent } from './social-seo.mjs'
+import { personalDeskIntent } from './personal-desk.mjs'
 import { websiteIntent } from './public-web.mjs'
 import { websiteHelpNeeded } from './website-workflow.mjs'
 import { workbenchIntent } from './task-workbench.mjs'
@@ -162,7 +163,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench } = {}) {
+export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -192,6 +193,15 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const app = localApp(question)
     const installed = app ? null : appIntent(question)
     try {
+      const desk = personalDeskIntent(question)
+      if (desk !== null) {
+        const { answer } = personalDesk
+          ? await personalDesk(desk, turn.signal)
+          : { answer: 'Open Start-JARVIS-Desktop.cmd or Start-JARVIS-Offline.cmd to use your local desk.' }
+        emit({ type:'text',delta:answer })
+        emit({ type:'done',text:answer,costUsd:null })
+        return
+      }
       if (seo || ig || store) {
         const handler = seo ? socialSeo : (ig ? instagram : storeAudit)
         const { answer, panel } = handler

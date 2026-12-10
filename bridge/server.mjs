@@ -26,6 +26,7 @@ import { renderGraphicReel } from './graphic-reel.mjs'
 import { createStoreAudit } from './store-audit.mjs'
 import { createSocialSeo } from './social-seo.mjs'
 import { createVidIQResearch } from './vidiq-mcp.mjs'
+import { createPersonalDesk } from './personal-desk.mjs'
 import { createTaskWorkbench } from './task-workbench.mjs'
 import { makeOllamaReply } from './local-ollama.mjs'
 import { createWebsiteWorkflow } from './website-workflow.mjs'
@@ -1161,6 +1162,7 @@ const RESULT_FAILURES = {
 }
 
 const mediaEditor = createEditQueue()
+const personalDesk = createPersonalDesk()
 const storeAudit = createStoreAudit({enabled:true})
 const website = LOCAL_ONLY ? {
   handle:async()=>({answer:'Web access is off in JARVIS offline text mode.'}),
@@ -1213,6 +1215,7 @@ wss.on('connection', (socket, request) => {
       desktop: createDesktopControl({ enabled: desktopEnabled }),
       windowsApps,
       taskWorkbench: managedTask,
+      personalDesk: desktopEnabled ? personalDesk : undefined,
       website: desktopEnabled ? website.handle : undefined,
       instagram: desktopEnabled ? instagram.handle : undefined,
       storeAudit: desktopEnabled ? storeAudit : undefined,
