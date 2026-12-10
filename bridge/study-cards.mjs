@@ -15,6 +15,7 @@ const answer = (text, changed = false) => ({ text, changed })
 const head = (card) => `[${card.id}] ${card.topic} · ${card.question}`
 export const studyHelp = [
   'study add: Topic | Question | Answer',
+  'study from note ID: Topic · use Term :: Definition in the note',
   'study due [Topic] · study next [Topic] · study stats [Topic]',
   'study check ID: Your answer · study reveal ID',
   'study rate ID again|good · study plan MINUTES [Topic]',
@@ -55,6 +56,41 @@ export function runStudy(cmd, state, clock, makeId) {
     state.cards = cards
     cards.push(card)
     return answer('Flashcard saved locally.\n' + head(card), true)
+  }
+  if (/^from\s+note(?:\s|$)/i.test(cmd)) {
+    const source = /^from\s+note\s+([0-9a-f]{8}):\s*(.+)$/i.exec(cmd)
+    if (!source || !field(source[2].trim(), 60)) return answer('Use study from note ID: Topic (up to 60 characters).')
+    const topic = source[2].trim()
+    const note = state.items?.find((entry) => entry.kind === 'note' && entry.id === source[1].toLowerCase())
+    if (!note) return answer('No note with that ID. Use desk list note.')
+    const rows = note.text.split(/\r?\n|\s+\|\|\s+/).map((row) => row.trim()).filter(Boolean)
+    if (!rows.length || rows.length > 20) return answer('Use 1–20 Term :: Definition rows, separated by newlines or spaced ||.')
+    const seen = new Set(cards.filter((c) => normalize(c.topic) === normalize(topic)).map((c) => normalize(c.question)))
+    const pending = []
+    let duplicates = 0
+    for (const [index, row] of rows.entries()) {
+      const separator = row.indexOf('::')
+      const term = row.slice(0, Math.max(separator, 0)).trim()
+      const correct = separator < 0 ? '' : row.slice(separator + 2).trim()
+      const question = /[?？]$/.test(term) ? term : 'What does this mean? ' + term
+      if (!term || !field(question, 300) || !field(correct, 1000)) {
+        return answer('Check row ' + (index + 1) + ': use Term :: Definition or Question? :: Answer. No cards were saved.')
+      }
+      const key = normalize(question)
+      if (seen.has(key)) duplicates++
+      else {
+        seen.add(key)
+        pending.push({ topic, question, answer: correct, due: today, stage: 0 })
+      }
+    }
+    if (cards.length + pending.length > CARD_LIMIT) return answer('There is not enough room in the local flashcard deck. No cards were saved.')
+    if (pending.length) {
+      const next = [...cards]
+      for (const card of pending) next.push({ id: makeId(next), ...card })
+      state.cards = next
+    }
+    return answer('Flashcards saved locally: ' + pending.length + ' · Duplicates skipped: ' + duplicates
+      + '\nReview with: study next ' + topic, pending.length > 0)
   }
   const plan = cmd.match(/^plan\s+([0-9]{1,3})(?:\s+(.{1,60}))?$/i)
   if (plan) {

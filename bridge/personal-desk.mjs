@@ -19,7 +19,7 @@ const deskHelp = [
 
 export function personalDeskIntent(input) {
   const text = input.trim().replace(/^(?:hey\s+)?jarvis[, :]\s*/i, '')
-  if (/^study(?:$|\s+(?:help|add:|answer:|(?:due|next|stats|check|reveal|rate|plan|quiz)(?:\s|$)))/i.test(text)) return 'study ' + (text.slice(5).trim() || 'help')
+  if (/^study(?:$|\s+(?:help|add:|answer:|(?:due|next|stats|check|reveal|rate|plan|quiz|from\s+note)(?:\s|$)))/i.test(text)) return 'study ' + (text.slice(5).trim() || 'help')
   if (/^desk\b/i.test(text)) return text.slice(4).trim() || 'help'
   const aliases = [
     [/^(?:yaad rakh(?:o|na)?|note likh(?:o)?):\s*(.*)$/i, 'note'],
