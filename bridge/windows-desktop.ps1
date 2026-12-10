@@ -1,9 +1,18 @@
-# Local user input helper. The command is JSON on stdin, never PowerShell code.
+# Local user input helper. The request is process-scoped JSON, never PowerShell code.
 $ErrorActionPreference = 'Stop'
-[Console]::InputEncoding = New-Object System.Text.UTF8Encoding($false)
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-Add-Type -AssemblyName System.Windows.Forms
-Add-Type -AssemblyName System.Drawing
+function Write-Result($Result) { $Result | ConvertTo-Json -Depth 6 -Compress }
+
+$phase = 'request'
+try {
+    $raw = [Environment]::GetEnvironmentVariable('JARVIS_DESKTOP_REQUEST', 'Process')
+    [Environment]::SetEnvironmentVariable('JARVIS_DESKTOP_REQUEST', $null, 'Process')
+    if ([string]::IsNullOrWhiteSpace($raw) -or $raw.Length -gt 16000) { throw 'Invalid request.' }
+    $req = $raw | ConvertFrom-Json
+    $raw = $null
+    if ($req.op -notin @('check','windows','screenshot','type','press','mouse','scroll','focus')) { throw 'Unknown request.' }
+    $phase = 'compile'
+    [Console]::Error.WriteLine('JARVIS_HELPER:compiling')
 Add-Type -TypeDefinition @'
 using System;
 using System.Collections.Generic;
@@ -135,13 +144,8 @@ public static class JarvisDesktop {
     }
 }
 '@
-
-function Write-Result($Result) { $Result | ConvertTo-Json -Depth 6 -Compress }
-
-try {
-    $raw = [Console]::In.ReadLine()
-    if ([string]::IsNullOrWhiteSpace($raw) -or $raw.Length -gt 16000) { throw 'Request too large.' }
-    $req = $raw | ConvertFrom-Json
+    $phase = 'execute'
+    [Console]::Error.WriteLine('JARVIS_HELPER:ready')
     if ($req.op -eq 'check') { Write-Result @{ok=$true}; exit 0 }
 
     [JarvisDesktop]::Dpi()
@@ -150,6 +154,8 @@ try {
         exit 0
     }
     if ($req.op -eq 'screenshot') {
+        Add-Type -AssemblyName System.Windows.Forms
+        Add-Type -AssemblyName System.Drawing
         $area = [System.Windows.Forms.SystemInformation]::VirtualScreen
         if ($area.Width -le 0 -or $area.Height -le 0 -or ([int64]$area.Width * $area.Height) -gt 60000000) { throw 'Screen unavailable.' }
         $dest = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'JARVIS\Screenshots'
@@ -177,5 +183,5 @@ try {
     }
     Write-Result @{ok=($code -eq 'ok'); code=$code}
 } catch {
-    Write-Result @{ok=$false; code='unavailable'}
+    Write-Result @{ok=$false; code=$phase}
 }
