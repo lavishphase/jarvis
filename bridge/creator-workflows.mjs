@@ -19,7 +19,8 @@ export function creatorIntent(text) {
   const confirm = /^confirm upload (\d{6})[.!]?$/i.exec(text)
   if (confirm) return { op: 'confirm', code: confirm[1] }
   if (/^confirm upload\b/i.test(text)) return { op: 'upload-help' }
-  const edit = /^trim "([^"]+)" from (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) and upload (?:it )?to youtube as "([^"]+)"[.!]?$/i.exec(text)
+  const edit = /^trim "([^"]+)" from (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) and upload (?:it )?to youtube as "([^"]+)"[.!]?$/i.exec(text) ??
+    /^"([^"]+)" ko (\d+(?:\.\d+)?) se (\d+(?:\.\d+)?)(?: seconds?)? tak (?:trim|cut) (?:karke|kar ke) youtube (?:pe|par) "([^"]+)" naam se upload (?:kar do|kr de)[.!]?$/i.exec(text)
   if (edit) {
     const [, name, from, to, title] = edit
     const start = Number(from)
@@ -29,13 +30,16 @@ export function creatorIntent(text) {
     }
     return { op: 'upload-help' }
   }
-  const upload = /^upload "([^"]+)" to youtube as "([^"]+)"[.!]?$/i.exec(text)
+  const upload = /^upload "([^"]+)" to youtube as "([^"]+)"[.!]?$/i.exec(text) ??
+    /^"([^"]+)" youtube (?:pe|par) "([^"]+)" naam se upload (?:kar do|kr de)[.!]?$/i.exec(text)
   if (upload) return fileName(upload[1]) && cleanTitle(upload[2])
     ? { op: 'prepare', name: upload[1], title: upload[2] } : { op: 'upload-help' }
   if (/^(?:trim |edit |upload ).*\byoutube\b/i.test(text)) return { op: 'upload-help' }
-  const pack = /^(?:creator pack(?: for|:)?|(?:make|create|draft) (?:me )?(?:a )?(?:marketing plan|youtube launch plan) for)\s+([\s\S]{8,2000})$/i.exec(text)
+  const pack = /^(?:creator pack(?: for|:)?|(?:make|create|draft) (?:me )?(?:a )?(?:marketing plan|youtube launch plan) for)\s+([\s\S]{8,2000})$/i.exec(text) ??
+    /^([\s\S]{3,2000}) ke liye marketing plan (?:bana do|bna de)[.!]?$/i.exec(text)
   if (pack) return { op: 'pack', brief: pack[1].trim() }
-  const bot = /^(?:build|create|make) (?:me )?(?:a )?telegram (?:starter )?bot (?:named|called) ([a-z0-9][a-z0-9_-]{1,39})[.!]?$/i.exec(text)
+  const bot = /^(?:build|create|make) (?:me )?(?:a )?telegram (?:starter )?bot (?:named|called) ([a-z0-9][a-z0-9_-]{1,39})[.!]?$/i.exec(text) ??
+    /^([a-z0-9][a-z0-9_-]{1,39}) naam ka telegram (?:starter )?bot (?:bana do|bna de)[.!]?$/i.exec(text)
   if (bot) return { op: 'bot', name: bot[1] }
   return null
 }

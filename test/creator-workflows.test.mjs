@@ -121,3 +121,9 @@ test('creator drafts and tested Telegram starter are saved locally', async () =>
     assert.match(await readFile(join(directory,'bot.mjs'),'utf8'),/TELEGRAM_BOT_TOKEN/)
   } finally { await rm(root,{recursive:true,force:true}) }
 })
+
+test('accepts natural Hinglish phrases for each workflow', () => {
+  assert.deepEqual(creatorIntent('"clip.mp4" ko 2 se 12 tak trim karke YouTube pe "Launch" naam se upload kar do'), stage)
+  assert.deepEqual(creatorIntent('Lavrisez ke liye marketing plan bana do'), {op:'pack',brief:'Lavrisez'})
+  assert.deepEqual(creatorIntent('lavish-demo naam ka Telegram bot bana do'), {op:'bot',name:'lavish-demo'})
+})

@@ -86,7 +86,10 @@ execution policy.
 
 Open `Start-JARVIS-Desktop.cmd`. These phrases run local workflows, without
 handing your computer or credentials to an AI model. Filenames and titles
-should be quoted when typed.
+should be quoted when typed. Hinglish is also supported, for example:
+`"clip.mp4" ko 2 se 12 tak trim karke YouTube pe "Launch" naam se upload kar do`,
+`Lavrisez ke liye marketing plan bana do` and
+`lavish-demo naam ka Telegram bot bana do`.
 
 - **Trim and prepare a YouTube upload:**
   `Trim "clip.mp4" from 2 to 12 and upload it to YouTube as "Lavrisez teaser"`.
