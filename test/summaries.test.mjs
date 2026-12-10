@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises'
+import { mkdtemp, readFile, realpath, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { saveSummary } from '../bridge/summaries.mjs'
@@ -9,7 +9,7 @@ test('saves a UTF-8 summary only in workspace/summaries', async () => {
   const workspace = await mkdtemp(join(tmpdir(), 'jarvis-summary-'))
   try {
     const path = await saveSummary({ workspace, filename: 'Unit 1 Notes', content: 'Complete summary.\nKey point: coordination.' })
-    assert.equal(path, join(workspace, 'summaries', 'Unit 1 Notes.txt'))
+    assert.equal(path, join(await realpath(workspace), 'summaries', 'Unit 1 Notes.txt'))
     assert.equal(await readFile(path, 'utf8'), 'Complete summary.\nKey point: coordination.\n')
   } finally {
     await rm(workspace, { recursive: true, force: true })
