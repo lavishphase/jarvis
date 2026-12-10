@@ -50,28 +50,40 @@ export function runWindowsDesktop(command, signal, start = spawn) {
   const exe = win32.join(root, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
     /^(path|pathext|systemroot|windir|userprofile|appdata|localappdata|programdata|temp|tmp|home|systemdrive|username|userdomain)$/i.test(name)))
+  const request = JSON.stringify(command)
+  if (!request || request.length > 16000) return Promise.reject(new Error('Desktop request is too large.'))
+  // A process-scoped value avoids blocking on Windows stdin and keeps the
+  // request off the command line. The helper erases it before compiling.
+  env.JARVIS_DESKTOP_REQUEST = request
   return new Promise((resolve, reject) => {
-    const controller = AbortSignal.any([signal, AbortSignal.timeout(45_000)])
-    const job = start(exe, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned', '-File', helper], {
+    const deadline = AbortSignal.timeout(75_000)
+    const controller = AbortSignal.any([signal, deadline])
+    const job = start(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned', '-File', helper], {
       shell: false, windowsHide: true, env, signal: controller,
-      stdio: ['pipe', 'pipe', 'pipe'],
+      stdio: ['ignore', 'pipe', 'pipe'],
     })
     const chunks = []
     let bytes = 0
+    let stage = 'starting PowerShell'
+    let markers = ''
     job.stdout.on('data', (chunk) => {
       bytes += chunk.length
       if (bytes <= 32768) chunks.push(chunk)
       else job.kill()
     })
-    job.stderr.resume()
-    job.stdin.on('error', () => {}) // An early helper exit is reported below.
-    job.on('error', reject)
-    job.on('close', (code) => {
-      if (code || bytes > 32768) { reject(new Error('Desktop helper did not finish.')); return }
-      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/, ''))) }
-      catch { reject(new Error('Desktop helper returned no result.')) }
+    job.stderr.on('data', (chunk) => {
+      markers = (markers + chunk.toString('utf8')).slice(-1024)
+      if (markers.includes('JARVIS_HELPER:ready')) stage = 'running the desktop command'
+      else if (markers.includes('JARVIS_HELPER:compiling')) stage = 'compiling the Windows helper'
     })
-    job.stdin.end(JSON.stringify(command) + '\n', 'utf8')
+    job.on('error', (error) => reject(deadline.aborted && !signal.aborted
+      ? new Error('Desktop helper timed out while ' + stage + '.')
+      : error))
+    job.on('close', (code) => {
+      if (code || bytes > 32768) { reject(new Error('Desktop helper stopped while ' + stage + '.')); return }
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/, ''))) }
+      catch { reject(new Error('Desktop helper returned no result while ' + stage + '.')) }
+    })
   })
 }
 

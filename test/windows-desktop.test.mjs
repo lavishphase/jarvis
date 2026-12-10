@@ -56,6 +56,41 @@ test('stale Windows handles are discarded, not silently retargeted', async () =>
   assert.match((await desk({ op:'focus' }, signal())).answer, /Select a window/)
 })
 
+test('local helper hands off Unicode JSON without blocking stdin or exposing it in arguments', async () => {
+  const command = { op: 'type', text: 'नमस्ते Jarvis 🚀' }
+  const result = await runWindowsDesktop(command, signal(), (_exe, args, options) => {
+    assert.equal(options.shell, false)
+    assert.deepEqual(options.stdio, ['ignore', 'pipe', 'pipe'])
+    assert.deepEqual(JSON.parse(options.env.JARVIS_DESKTOP_REQUEST), command)
+    assert.ok(!args.includes(command.text))
+    assert.ok(!Object.hasOwn(options.env, 'GEMINI_API_KEY'))
+    const child = new EventEmitter()
+    child.stdout = new EventEmitter()
+    child.stderr = new EventEmitter()
+    queueMicrotask(() => {
+      child.stderr.emit('data', Buffer.from('JARVIS_HELPER:compiling\nJARVIS_HELPER:ready\n'))
+      child.stdout.emit('data', Buffer.from('{"ok":true}'))
+      child.emit('close', 0)
+    })
+    return child
+  })
+  assert.deepEqual(result, { ok: true })
+})
+
+test('local helper reports the phase when the native process stops', async () => {
+  const result = runWindowsDesktop({ op: 'check' }, signal(), () => {
+    const child = new EventEmitter()
+    child.stdout = new EventEmitter()
+    child.stderr = new EventEmitter()
+    queueMicrotask(() => {
+      child.stderr.emit('data', Buffer.from('JARVIS_HELPER:compiling\n'))
+      child.emit('close', 1)
+    })
+    return child
+  })
+  await assert.rejects(result, /stopped while compiling the Windows helper/)
+})
+
 test('Windows native helper compiles without touching the interactive desktop', { skip: process.platform !== 'win32' }, async () => {
   assert.deepEqual(await runWindowsDesktop({ op: 'check' }, signal()), { ok: true })
 })
