@@ -3,12 +3,13 @@ import { lstat, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { extname, join } from 'node:path'
 import { promisify } from 'node:util'
+import { buildSubtitleDraft } from './footage-captions.mjs'
 
 const run = promisify(execFile)
 const MAX_SECONDS = 180
 const formats = { '.mp4': 'mov', '.mov': 'mov', '.m4v': 'mov', '.mkv': 'matroska', '.webm': 'matroska' }
-const GOOD_OPS = ['inspect', 'scenes', 'silence', 'trim pauses', 'thumbnail', 'audio', 'vertical']
-const usage = 'Use footage inspect, scenes, silence, trim pauses, thumbnail, audio or vertical, followed by a filename from your Videos folder. Example: footage scenes "my clip.mp4".'
+const GOOD_OPS = ['inspect', 'scenes', 'silence', 'trim pauses', 'thumbnail', 'audio', 'vertical', 'captions', 'caption vertical']
+const usage = 'Use footage inspect, scenes, silence, trim pauses, thumbnail, audio or vertical, followed by a filename from your Videos folder. For speech, try footage captions hi "my clip.mp4" or footage caption vertical hi "my clip.mp4".'
 const messages = {
   'trim pauses': 'Exported a copy with leading and trailing silence trimmed. Interior pauses and the source were left alone.',
   thumbnail: 'Saved a JPEG thumbnail at the midpoint.',
@@ -18,12 +19,17 @@ const messages = {
 const validName = (name) => typeof name === 'string' && name.length <= 180 &&
   /^[^.]([^\\/:*?"<>|\x00-\x1f])*$/u.test(name) && !/[\\/:*?"<>|\x00-\x1f]/u.test(name) &&
   Object.hasOwn(formats, extname(name).toLowerCase()) && !/^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:[ .]|$)/i.test(name)
+const verticalFilter = 'scale=720:1280:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1'
+const captionFont = process.platform === 'win32' ? 'Nirmala UI' : 'Noto Sans Devanagari'
+const captionsOp = (op) => op === 'captions' || op === 'caption vertical'
 const sec = (n) => Number(n.toFixed(3))
 const bound = (n, length) => sec(Math.min(length, Math.max(0, n)))
 
 export function footageIntent(input) {
   const text = input.trim().replace(/^(?:hey\s+)?jarvis[, :]\s*/i, '')
   if (!/^footage\b/i.test(text)) return null
+  const caption = text.match(/^footage\s+(caption vertical|captions)\s+(hi|en|auto)\s+(.+)$/i)
+  if (caption) return {op:caption[1].toLowerCase(),language:caption[2].toLowerCase(),name:caption[3].replace(/^"(.*)"$/, '$1')}
   const m = text.match(/^footage\s+(inspect|scenes|silence|trim pauses|thumbnail|audio|vertical)\s+(.+)$/i)
   return m ? {op:m[1].toLowerCase(),name:m[2].replace(/^"(.*)"$/, '$1')} : {op:'help'}
 }
@@ -50,10 +56,10 @@ export function footageMarkers(log, duration) {
   return {scenes, silence}
 }
 
-export function createFootageTools({ root = join(homedir(), 'Videos'), command = run } = {}) {
+export function createFootageTools({ root = join(homedir(), 'Videos'), model = join(homedir(),'JARVIS','models','whisper.bin'), command = run } = {}) {
   let busy = false
-  return async ({op, name}, signal = new AbortController().signal) => {
-    if (!GOOD_OPS.includes(op) || !validName(name)) return {answer:usage}
+  return async ({op, name, language}, signal = new AbortController().signal) => {
+    if (!GOOD_OPS.includes(op) || !validName(name) || (captionsOp(op) && !['hi','en','auto'].includes(language))) return {answer:usage}
     if (busy) return {answer:'A footage job is already running. Wait for it to finish.'}
     busy = true
     let outDir, complete = false
@@ -70,8 +76,8 @@ export function createFootageTools({ root = join(homedir(), 'Videos'), command =
       const input = ['-protocol_whitelist','file','-f',format,...(format === 'mov' ? ['-enable_drefs','0'] : []),'-i',file]
       const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         /^(path|pathext|systemroot|windir|home|temp|tmp|localappdata)$/i.test(key)))
-      const invoke = (bin,args) => command(bin,args,{env,signal,shell:false,windowsHide:true,timeout:95000,maxBuffer:1024*1024})
-      const ff = (before,after) => invoke('ffmpeg', ['-hide_banner','-nostdin','-n','-nostats',...before,...input,...after])
+      const invoke = (bin,args,{timeout=95000,cwd}={}) => command(bin,args,{env,signal,shell:false,windowsHide:true,timeout,cwd,maxBuffer:1024*1024})
+      const ff = (before,after,options) => invoke('ffmpeg', ['-hide_banner','-nostdin','-n','-nostats',...before,...input,...after],options)
       const {stdout} = await invoke('ffprobe', ['-v','error',...input,'-show_entries',
         'format=duration:stream=codec_type,codec_name,width,height:stream_disposition=attached_pic','-of','json'])
       const metadata = JSON.parse(stdout)
@@ -84,7 +90,7 @@ export function createFootageTools({ root = join(homedir(), 'Videos'), command =
       if (duration > MAX_SECONDS || video.width * video.height > 4096 * 2160) {
         return {answer:'Use a clip up to 3 minutes and 8.85 megapixels per frame. Try an existing trim first.'}
       }
-      if (['silence','trim pauses','audio'].includes(op) && !audio) return {answer:'This video has no audio track.'}
+      if ((['silence','trim pauses','audio'].includes(op) || captionsOp(op)) && !audio) return {answer:'This video has no audio track.'}
       let range
       let report
       if (['scenes','silence','trim pauses'].includes(op)) {
@@ -114,22 +120,40 @@ export function createFootageTools({ root = join(homedir(), 'Videos'), command =
         const values = report.cutsSeconds ?? report.silenceSeconds
         return {answer:`${values.length} detected ${op === 'scenes' ? 'scene change(s)' : 'quiet interval(s)'} (heuristic, up to 150). ${values.slice(0,8).map((value) => Array.isArray(value) ? value.join('–')+'s' : value+'s').join(', ')}\nReport: ${output}`}
       }
-      const output = join(outDir, op === 'thumbnail' ? 'thumbnail.jpg' : op === 'audio' ? 'audio.wav' : op === 'vertical' ? 'vertical.mp4' : 'trimmed.mp4')
+      let captions
+      if (captionsOp(op)) {
+        const {stderr} = await ff(['-loglevel','info'],['-map','0:a:0','-vn','-sn','-dn','-t',String(duration),
+          '-af','silencedetect=n=-45dB:d=0.2','-f','null','-'])
+        const quiet = footageMarkers(stderr,duration).silence
+        if (quiet.some(([from,to]) => from <= 0.07 && to >= duration - 0.07)) {
+          return {answer:'The audio track is silent. No captions were created.'}
+        }
+        captions = await buildSubtitleDraft({folder:outDir,model,duration,language,invoke,ff,signal})
+        if (captions.error) return {answer:captions.error}
+        signal.throwIfAborted()
+        if (op === 'captions') {
+          complete = true
+          return {answer:`Drafted ${captions.count} timed caption(s) on this computer. Review before posting.\nSaved: ${captions.output}`}
+        }
+      }
+      const output = join(outDir, op === 'caption vertical' ? 'captioned-vertical.mp4' : op === 'thumbnail' ? 'thumbnail.jpg' : op === 'audio' ? 'audio.wav' : op === 'vertical' ? 'vertical.mp4' : 'trimmed.mp4')
       const clean = ['-sn','-dn','-map_metadata','-1','-map_chapters','-1']
       const videoCodec = ['-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart']
       const timing = op === 'thumbnail' ? ['-ss',String(sec(duration/2))] : []
+      const filter = op === 'caption vertical'
+        ? verticalFilter + `,subtitles=filename=captions.srt:force_style='FontName=${captionFont},FontSize=17,Outline=2,MarginV=38'`
+        : op === 'vertical' ? verticalFilter : 'pad=ceil(iw/2)*2:ceil(ih/2)*2'
       const encode = op === 'thumbnail'
         ? ['-map','0:V:0','-an','-frames:v','1','-vf','scale=640:-2','-q:v','3']
         : op === 'audio' ? ['-map','0:a:0','-vn','-c:a','pcm_s16le','-ac','2','-ar','48000']
-        : ['-map','0:V:0','-map','0:a:0?','-vf',op === 'vertical'
-          ? 'scale=720:1280:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1'
-          : 'pad=ceil(iw/2)*2:ceil(ih/2)*2',...videoCodec]
+        : ['-map','0:V:0','-map','0:a:0?','-vf',filter,...videoCodec]
       const limit = range ? ['-ss',String(sec(range[0])),'-t',String(sec(range[1]-range[0]))] : timing
-      await ff(['-loglevel','error'], [...limit,...encode,...clean,'-fs','250000000',output])
+      await ff(['-loglevel','error'], [...limit,...encode,...clean,'-fs','250000000',output],
+        op === 'caption vertical' ? {cwd:outDir,timeout:180000} : undefined)
       signal.throwIfAborted()
       const size = (await lstat(output)).size
       if (size <= 0 || size >= 245000000) throw new Error('Empty or size-limited export')
-      if (op === 'vertical' || op === 'trim pauses') {
+      if (op === 'vertical' || op === 'trim pauses' || op === 'caption vertical') {
         const result = await invoke('ffprobe',['-v','error','-protocol_whitelist','file','-f','mov','-enable_drefs','0',
           '-i',output,'-show_entries','format=duration','-of','csv=p=0'])
         const actual = Number(result.stdout)
@@ -138,9 +162,13 @@ export function createFootageTools({ root = join(homedir(), 'Videos'), command =
       }
       signal.throwIfAborted()
       complete = true
+      if (captions) return {answer:`Made a 9:16 copy with ${captions.count} caption(s) burned in. Review the transcription before posting.\nSaved: ${output}\nEditable captions: ${captions.output}`}
       return {answer:messages[op]+'\nSaved: '+output}
     } catch (error) {
       if (signal.aborted) throw error
+      if (op === 'caption vertical' && String(error.stderr).includes('subtitles')) {
+        return {answer:'The captioned export failed. Check that your FFmpeg includes the libass subtitles filter, or use footage captions to save an SRT only.'}
+      }
       return {answer:error.code === 'ENOENT' ? 'Install FFmpeg with ffprobe on PATH and restart JARVIS.' : 'The footage job did not finish. No output was kept.'}
     } finally {
       if (outDir && !complete) await rm(outDir,{recursive:true,force:true}).catch(()=>{})

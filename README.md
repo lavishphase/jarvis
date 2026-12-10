@@ -784,3 +784,26 @@ Analysis and exports accept clips up to three minutes, 500 MB and 8.85
 megapixels per frame. Cut and silence markers are estimates; check them before
 publishing. The original footage is not modified. See the [FFmpeg filter
 reference](https://ffmpeg.org/ffmpeg-filters.html#scdet) for scene detection.
+
+
+### Automatic subtitles for local short videos
+
+The Desktop and Offline launchers can transcribe local clips with no paid
+service. Install [whisper.cpp](https://github.com/ggml-org/whisper.cpp),
+put `whisper-cli` (`whisper-cli.exe` on Windows) on PATH, then save a
+[multilingual GGML model](https://huggingface.co/ggerganov/whisper.cpp)
+such as `ggml-base.bin` as `%USERPROFILE%\JARVIS\models\whisper.bin`.
+Use a multilingual model (not a model with `.en` in its name) if you want
+Hindi or mixed speech. The offline command needs FFmpeg and ffprobe on PATH.
+
+- `footage captions hi "my clip.mp4"` writes a timed, editable UTF-8 SRT.
+- `footage caption vertical hi "my clip.mp4"` also makes a 720×1280 MP4
+  with those captions rendered into the frames. This needs FFmpeg with
+  the libass subtitles filter. For Hindi, use a system Devanagari font
+  such as Nirmala UI (Windows) or Noto Sans Devanagari (Linux).
+
+Clips go directly in your Videos folder and can be up to three minutes. Use
+`en` for English or `auto` to detect the main language. Hinglish transcription
+can switch scripts or miss words, so review it before publishing. The initial
+tools and model are separate downloads; caption generation itself uses local
+CPU and does not upload the video, replace your original, or post anywhere.
