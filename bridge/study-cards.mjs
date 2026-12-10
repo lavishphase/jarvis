@@ -1,3 +1,5 @@
+import {randomInt} from 'node:crypto'
+
 export const CARD_LIMIT = 350
 const intervals = [1, 3, 7, 14, 30, 60]
 const field = (s, max) => typeof s === 'string' && s.trim().length > 0 && s.length <= max
@@ -16,6 +18,8 @@ export const studyHelp = [
   'study due [Topic] · study next [Topic] · study stats [Topic]',
   'study check ID: Your answer · study reveal ID',
   'study rate ID again|good · study plan MINUTES [Topic]',
+  'study quiz COUNT [Topic] · study answer: YOUR ANSWER',
+  'study quiz skip · study quiz stop',
   'study help',
 ].join('\n')
 
@@ -106,4 +110,49 @@ export function runStudy(cmd, state, clock, makeId) {
     card.stage = Math.min(card.stage + 1, intervals.length)
   }
   return answer('Next review: ' + card.due, true)
+}
+
+
+const quizPrompt = quiz => 'Question ' + (quiz.index + 1) + ' of ' + quiz.cards.length + ' · ' + quiz.cards[quiz.index].topic
+  + '\n' + quiz.cards[quiz.index].question + '\nstudy answer: YOUR ANSWER · study quiz skip'
+
+export function createStudyQuiz({random = randomInt} = {}) {
+  let quiz
+  const choose = (cmd, cards) => {
+    const n = cmd.match(/^quiz\s+([0-9]{1,2})(?:\s+(.{1,60}))?$/i)
+    if (!n || Number(n[1]) < 1 || Number(n[1]) > 15) return 'Use study quiz 1–15 [Topic].'
+    if (quiz) return 'A quiz is already running. Finish it or use study quiz stop.'
+    const pool = cards.filter(card => !n[2] || normalize(card.topic) === normalize(n[2]))
+    if (!pool.length) return 'No saved flashcards match this quiz.'
+    const picked = []
+    while (picked.length < Number(n[1]) && pool.length) {
+      const index = random(pool.length)
+      picked.push(pool.splice(index, 1)[0])
+    }
+    quiz = {cards: picked,index: 0,exact: 0,skipped: 0}
+    return quizPrompt(quiz)
+  }
+  return (cmd, cards) => {
+    if (/^quiz stop$/i.test(cmd)) {
+      if (!quiz) return 'No quiz is running.'
+      quiz = undefined
+      return 'Quiz stopped. Saved flashcards and review dates were not changed.'
+    }
+    const skip = /^quiz skip$/i.test(cmd)
+    const attempt = /^answer:\s*([\s\S]{1,1000})$/i.exec(cmd)
+    if (/^quiz(?:\s|$)/i.test(cmd) && !skip) return choose(cmd, cards)
+    if (!skip && (!attempt || !attempt[1].trim())) return 'Use study answer: YOUR ANSWER.'
+    if (!quiz) return 'No quiz is running. Start with study quiz 5 [Topic].'
+    const card = quiz.cards[quiz.index]
+    const correct = !skip && normalize(attempt[1]) === normalize(card.answer)
+    if (skip) quiz.skipped++
+    if (correct) quiz.exact++
+    quiz.index++
+    const feedback = correct ? 'Matches your saved answer.' :
+      (skip ? 'Skipped.' : 'Not an exact match; other wording can still be right.') + '\nSaved answer: ' + card.answer
+    if (quiz.index < quiz.cards.length) return feedback + '\n\n' + quizPrompt(quiz)
+    const score = 'Quiz finished: ' + quiz.exact + '/' + quiz.cards.length + ' exact matches; ' + quiz.skipped + ' skipped.'
+    quiz = undefined
+    return feedback + '\n\n' + score
+  }
 }
