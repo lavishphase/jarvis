@@ -8,11 +8,14 @@ function add(name, hint, example, run) {
   check(!tools.has(name), name)
   tools.set(name, { name, group, hint, example, run })
 }
-export function execute(name, input) {
+export function execute(name, input, { plainLists = false } = {}) {
   const tool = tools.get(name)
   check(tool, 'Unknown tool')
   check(input.trim() && input.length <= 7500, 'Enter 1–7500 characters')
-  const result = tool.run(input)
+  const raw = tool.run(input)
+  const result = plainLists && tool.group === 'Lists' && Array.isArray(raw) && raw.every(x => typeof x === 'string')
+    ? raw.join('\n')
+    : raw
   function clean(v) {
     if (typeof v === 'number') {
       check(Number.isFinite(v), 'Undefined result or out of range')

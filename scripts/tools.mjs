@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 const files = new Map(
-  ['tools.html', 'toolkit.mjs', 'dashboard.mjs'].map((file) => [
+  ['tools.html', 'toolkit.mjs', 'dashboard.mjs', 'flows.mjs', 'studio.mjs', 'batch.mjs'].map((file) => [
     '/' + file,
     readFileSync(new URL('../public/' + file, import.meta.url)),
   ]),

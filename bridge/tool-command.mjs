@@ -1,6 +1,9 @@
+import { flowCommand } from '../public/flows.mjs'
 import { tools, execute } from '../public/toolkit.mjs'
 export function toolCommand(text) {
   const q = text.trim().replace(/^(?:hey )?jarvis[,: ]+\s*/i, '')
+  const flow = flowCommand(q)
+  if (flow !== null) return flow
   if (!/^(?:tools?(?:\s|$)|hisaab karo |tool chalao )/i.test(q)) return null
   if (q.length > 7500) return 'Input too long. Open /tools.html for the dashboard.'
   if (/^tools(?:\s|$)/i.test(q)) {

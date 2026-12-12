@@ -1,3 +1,5 @@
+import { parseRoutine } from './routines.mjs'
+import { runFlow } from '../public/flows.mjs'
 import { randomBytes,randomInt } from 'node:crypto'
 import { lstat,mkdir,mkdtemp,open,realpath,rename,writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -39,6 +41,8 @@ Never propose posting, sending, spending, signing in, automation on arbitrary si
 
 export function workbenchIntent(input){
   const text=input.trim()
+  const routine=/^(?:(?:hey )?jarvis[, ]+)?(?:routine|routine chalao|kaam series)\s*:\s*([\s\S]*)$/i.exec(text)
+  if(routine)return {op:'prepare',routine:true,goal:routine[1]}
   if(/^task (?:list|jobs)[.!]?$/i.test(text))return {op:'list'}
   if(/^task inbox[.!]?$/i.test(text))return {op:'inbox'}
   if(/^task cancel[.!]?$/i.test(text))return {op:'cancel'}
@@ -144,6 +148,7 @@ const stepLabel=(s)=>({
   open_app:()=> 'Ask Windows to open '+s.name,
   open_website:()=> 'Open '+s.url,
   read_page:()=> 'Read public text from '+s.url,
+  process_file:()=> 'Process '+s.file+' locally with '+s.spec+' and save a new result file',
   read_file:()=> 'Read '+s.file+' from the task inbox',
   write_draft:()=> 'Write "'+s.title+'" — '+s.brief.slice(0,160)+(s.sources.length?' · sends step '+s.sources.join(', ')+' text to Gemini/Groq':''),
   make_reel:()=> 'Render a local animated text Reel: '+s.scenes.join(' · '),
@@ -199,6 +204,13 @@ export function createTaskWorkbench({reply,readPage,renderReel,auditStore,root=j
           const r=await readPage(s.url,signal)
           fact={label:r.title?String(r.title).slice(0,120):s.url,url:r.url??s.url,text:String(r.text??'').slice(0,8000)}
           if(!fact.text.trim())throw new Error('No readable public text was returned.')
+        }else if(s.action==='process_file'){
+          const source=await readVerified(inbox,s.file,job.files[i])
+          const {result}=runFlow(s.spec,source.text)
+          const path=join(job.directory,'step-'+(i+1)+'-result.txt')
+          signal.throwIfAborted()
+          await writeFile(path,result,{flag:'wx'})
+          job.results.push('Workflow result: '+path)
         }else if(s.action==='read_file'){
           fact=await readVerified(inbox,s.file,job.files[i])
         }else if(s.action==='write_draft'){
@@ -271,19 +283,26 @@ export function createTaskWorkbench({reply,readPage,renderReel,auditStore,root=j
           if (/https?:\/\/[^\s<>"']*[?@][^\s<>"']*/i.test(intent.goal)) {
             throw new Error('Remove query strings and account credentials from links before sharing a task.')
           }
-          const {answer}=await reply([{role:'user',content:policyText+'\n\nUser work request: '+intent.goal}],signal)
-          signal.throwIfAborted()
-          let proposed
-          try{proposed=JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''))}
-          catch{throw new Error('I could not read the proposed plan. Be specific about the app, link, file or result you want.')}
-          const valid=validateTaskPlan(proposed,intent.goal)
+          let valid
+          if(intent.routine)valid=parseRoutine(intent.goal,validateTaskPlan)
+          else{
+            const {answer}=await reply([{role:'user',content:policyText+'\n\nUser work request: '+intent.goal}],signal)
+            signal.throwIfAborted()
+            let proposed
+            try{proposed=JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''))}
+            catch{throw new Error('I could not read the proposed plan. Be specific about the app, link, file or result you want.')}
+            valid=validateTaskPlan(proposed,intent.goal)
+          }
           if(!allowWeb&&valid.steps.some(x=>['read_page','open_website'].includes(x.action))){
             throw new Error('Web access is off in JARVIS offline text mode.')
           }
           if(generation!==sequence)return {answer:'Task planning was cancelled.'}
           if(!valid.steps.length)return {answer:'No supported action was found for this task.',panel:panel('TASK LIMITS',valid.unsupported)}
           const files={}
-          for(const [i,s] of valid.steps.entries())if(s.action==='read_file')files[i]=await verifiedFile(inbox,s.file)
+          for(const [i,s] of valid.steps.entries())if(['read_file','process_file'].includes(s.action)){
+            files[i]=await verifiedFile(inbox,s.file)
+            if(s.action==='process_file'&&files[i].size>30000)throw Error('Use up to 7500 characters per workflow file.')
+          }
           signal.throwIfAborted()
           if(generation!==sequence)return {answer:'Task planning was cancelled.'}
           const nonce=code()

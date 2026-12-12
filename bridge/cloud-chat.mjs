@@ -204,6 +204,17 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     const app = localApp(question)
     const installed = app ? null : appIntent(question)
     try {
+      if (task?.routine) {
+        const {answer,panel} = msg.text.trim().length > 1800
+          ? {answer:'Shorten this routine to 1800 characters.'}
+          : taskWorkbench
+            ? await taskWorkbench(task,turn.signal)
+            : {answer:'Open Start-JARVIS-Desktop.cmd or Start-JARVIS-Offline.cmd to use routines.'}
+        if(panel)emit({type:'panel',panel})
+        emit({type:'text',delta:answer})
+        emit({type:'done',text:answer,costUsd:null})
+        return
+      }
       if (systemStatusIntent(question)) {
         const {answer,panel} = systemStatus ? await systemStatus(turn.signal)
           : {answer:'Open Start-JARVIS-Desktop.cmd or Start-JARVIS-Offline.cmd to view local system status.'}

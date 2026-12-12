@@ -136,8 +136,87 @@
         margin-bottom: 14px;
       }
     }
+
+    details {
+      margin-bottom: 20px;
+      padding: 16px;
+      border: 1px solid #285067;
+      border-radius: 12px;
+      background: #0a2134;
+    }
+    summary {
+      cursor: pointer;
+      color: #80f4ff;
+      font-weight: 600;
+    }
+    #flow-run {
+      background: #65edff;
+      color: #05182b;
+    }
+    #flow-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    #flow-tools > * {
+      min-width: 0;
+    }
+    #flow-trace {
+      letter-spacing: normal;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    @media (max-width: 720px) {
+      #flow-tools {
+        display: block;
+      }
+    }
   </style>
   <header><b>◉ &nbsp; J.A.R.V.I.S. &nbsp; / &nbsp; TOOLKIT</b><small>● LOCAL PROCESSING</small></header>
+
+  <details id="studio">
+    <summary>Workflow studio · combine tools and process files</summary>
+    <div id="flow-tools">
+      <div>
+        <label for="preset">START WITH A RECIPE</label
+        ><select id="preset"></select>
+        <details id="builder">
+          <summary>Build a batch report</summary>
+          <label for="metric">CALCULATE PER ROW</label
+          ><select id="metric"></select>
+          <label for="analysis">ANALYSE THE RESULTS</label
+          ><select id="analysis"></select>
+          <p id="format"></p>
+          <button id="build">Load sample rows</button>
+        </details>
+        <label for="spec">STEPS</label
+        ><input maxlength="500" id="spec" list="tool-names" spellcheck="false" /><datalist
+          id="tool-names"
+        ></datalist>
+        <nav>
+          <button id="append">Append selected tool</button><button id="save-flow">Save steps</button
+          ><button id="delete-flow">Remove saved steps</button>
+        </nav>
+        <p>
+          Use &gt; for the next step, each for rows and + for separate reports. Select a tool below and append
+          it, or type its name.
+        </p>
+        <label for="source">PASTE INPUT OR CHOOSE A TEXT FILE</label>
+        <input id="file" type="file" accept=".txt,.md,.tsv,.csv,.json,.srt,.vtt" />
+        <textarea rows="5" maxlength="7500" id="source"></textarea>
+        <button id="flow-run">Run workflow</button>
+      </div>
+      <div>
+        <label for="flow-out">WORKFLOW RESULT</label>
+        <pre id="flow-out" aria-live="polite"></pre>
+        <nav><button id="save-output">Download result</button><button id="reuse">Use as input</button></nav>
+        <p id="flow-trace"></p>
+        <small id="flow-status" aria-live="polite"></small>
+      </div>
+    </div>
+  </details>
   <main>
     <aside>
       <label for="search">FIND A TOOL</label

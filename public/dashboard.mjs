@@ -1,3 +1,4 @@
+import { setupStudio } from './studio.mjs'
 import { tools, execute } from './toolkit.mjs'
 const $ = (id) => document.getElementById(id)
 const all = [...tools.values()]
@@ -98,3 +99,4 @@ $('download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000)
 }
 choose(tools.get('study-daily-target'))
+setupStudio(() => current.name)

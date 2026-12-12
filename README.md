@@ -1,4 +1,9 @@
 # J.A.R.V.I.S.
+
+## Workflow studio
+
+Open **TOOLS → Workflow studio** to chain operations, create batch reports or run 18 recipes. For folders, launch `Start-JARVIS-Batch.cmd`. See [setup and command examples](docs/WORKFLOWS.md).
+
 ## Local toolkit · 502 commands
 
 Windows with Node 22.12+ can open `Start-JARVIS-Tools.cmd` directly. This starts a loopback-only dashboard. No package install, model, API key or microphone is needed. On macOS/Linux run `node scripts/tools.mjs` and open the printed address. Close the terminal to stop it. Favourites belong to the browser origin, so they may reset when the port changes.
