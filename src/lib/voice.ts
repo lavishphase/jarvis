@@ -1,3 +1,4 @@
+import { micLocale, speechProfile, speechChange, wakeName, normalizeSpeech } from './speechProfile'
 import { BRIDGE_HTTP_URL } from '../config'
 import { getMic } from './audio'
 import { speakingNow, speakingSince } from './tts'
@@ -77,8 +78,7 @@ const WAKE_DEBOUNCE = 1500
  * used to be silently discarded, so the wake word "just didn't work" with no
  * indication why. Better a rare false wake than a name that does not answer.
  */
-const WAKE =
-  /\b(?:hey|hi|ok|okay|yo)?\s*(?:jarvis|jarvys|jervis|jarvis's|travis|jarviss|java's|jarv)\b(?!'s)/i
+const WAKE = wakeName
 
 /** Everything after the wake phrase, which is usually the actual command. */
 function afterWake(text: string): string {
@@ -170,8 +170,9 @@ function holdFor(text: string): number {
   const words = text.trim().split(/\s+/).filter(Boolean)
   if (!words.length) return CONTINUE_MS
   // An explicit terminator is the speaker telling us they are done.
-  if (/[.!?]$/.test(text)) return 0
+  if (/[.!?।॥。！？؟]$/.test(text)) return 0
   if (TRAILS.test(text.trim())) return CONTINUE_MS
+  if (/(?:^|\s)(?:aur|lekin|kyunki|phir|और|लेकिन|क्योंकि)$/i.test(text)) return CONTINUE_MS
   if (CONTINUES.test(words[words.length - 1])) return CONTINUE_MS
   // One or two words is usually the start of something, not the whole of it —
   // except for the short commands that genuinely are complete.
@@ -254,12 +255,7 @@ function makeAssembler(h: {
 // Hearing himself
 // ---------------------------------------------------------------------------
 
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9' ]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+const norm = normalizeSpeech
 
 /**
  * Short words that must always cut through, even when they collide with what
@@ -267,7 +263,7 @@ const norm = (s: string) =>
  * would be the single most infuriating failure this file could have.
  */
 const OVERRIDE =
-  /\b(stop|wait|jarvis|cancel|enough|quiet|hold on|shut up|never ?mind|forget it|no)\b/i
+  /रुको|रुक जाओ|बस करो|चुप|\b(ruko|ruk ja|bas karo|stop|wait|jarvis|cancel|enough|quiet|hold on|shut up|never ?mind|forget it|no)\b/i
 
 /**
  * Words too common to be evidence of anything.
@@ -760,16 +756,23 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
     rec = new Ctor()
     rec.continuous = true
     rec.interimResults = true
-    rec.lang = 'en-GB'
+    rec.lang = micLocale(speechProfile())
+    const session = rec
     rec.onstart = () => {
+      if(session!==rec)return
       running = true
       diag.running = true
       diag.sessions++
       touch()
     }
-    rec.onresult = onResult
+    rec.onresult = (event:any) => { if(session===rec)onResult(event) }
     rec.onerror = (ev: any) => {
+      if(session!==rec)return
       diag.lastError = String(ev.error ?? '')
+      if(ev.error==='language-not-supported'){
+        stopped=true
+        h.onError('Mic language unavailable. Choose another language under Voice.')
+      }
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
         stopped = true
         diag.running = false
@@ -777,6 +780,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
       }
     }
     rec.onend = () => {
+      if(session!==rec)return
       running = false
       diag.running = false
       touch()
@@ -793,6 +797,23 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
 
   spin()
 
+  let selected=micLocale(speechProfile())
+  const changeLanguage=()=>{
+    const lang=micLocale(speechProfile())
+    if(selected===lang)return
+    selected=lang
+    if(stopped&&diag.lastError!=='language-not-supported')return
+    stopped=false
+    reset()
+    assemble.cancel()
+    const old=rec
+    rec=null
+    running=false
+    try{old?.abort()}catch{/* inactive */}
+    touch()
+    spin()
+  }
+  window.addEventListener(speechChange,changeLanguage)
   // The heartbeat. If nothing has been heard from the engine for a while it has
   // gone quiet on us — tear it down and build a fresh one.
   const health = setInterval(() => {
@@ -816,6 +837,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
   return {
     stop: () => {
       stopped = true
+      window.removeEventListener(speechChange,changeLanguage)
       clearInterval(health)
       clearSilence()
       assemble.cancel()

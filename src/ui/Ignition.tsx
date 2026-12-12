@@ -45,8 +45,27 @@ export function Ignition({ onStart }: { onStart: () => void }) {
         finishing — AnimatePresence waits for a leaving subtree's animations,
         and an infinite one never ends.
       */}
+      <svg className="reactor-dial" viewBox="-250 -250 500 500" fill="none" aria-hidden="true">
+        <g stroke="#248ed8">
+          <circle r="225" opacity=".34" />
+          <circle r="211" opacity=".45" strokeWidth="5" pathLength="360" strokeDasharray=".22 1.78" />
+          <circle r="187" strokeWidth="1.5" opacity=".7"/>
+          <circle r="151" strokeWidth="2" pathLength="360" strokeDasharray="26 4" />
+          <circle r="143" opacity=".38" />
+        </g>
+        <g className="spin" stroke="#4ad9ff">
+          <circle r="200" strokeWidth="4" pathLength="360" strokeDasharray="34 3 2 5 9 37"/>
+          <circle r="175" strokeWidth="14" opacity=".54" pathLength="360" strokeDasharray=".45 1.55"/>
+          <circle r="161" pathLength="360" strokeDasharray="15 5 11 29" strokeWidth="4"/>
+        </g>
+        {Array.from({length:12},(_,i)=><g key={i} transform={'rotate('+i*30+')'}>
+          <path d="M -5 -234 L 0 -225 L 5 -234 Z" fill={i%3===0?'#87edff':'#1967b0'} />
+          <path d="M 0 -218 V -201" stroke="#a7eeff" strokeWidth="1.5" />
+        </g>)}
+      </svg>
       <span className="ignition-ring" />
       <span className="ignition-label">
+        <span className="dial-title">J.A.R.V.I.S.</span>
         <span className="ignition-word">INITIALISE</span>
         <span className="ignition-sub">click, or clap, to power up</span>
       </span>

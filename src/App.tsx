@@ -1,3 +1,5 @@
+import { VoicePanel } from './ui/VoicePanel'
+import { speechProfile, voiceAction, saveSpeech, hindiShortcut } from './lib/speechProfile'
 import { useEffect, useRef } from 'react'
 import { Scene } from './scene/Scene'
 import { Hud } from './ui/Hud'
@@ -147,7 +149,16 @@ export default function App() {
     let filled = false
 
     try {
-      const { text } = await ask(said, history.current, {
+      const action = voiceAction(said, speechProfile())
+      if (action) {
+        saveSpeech(action.next)
+        s.setPhase('speaking')
+        s.pushTurn({ id: turnId, role: 'jarvis', text: action.answer })
+        spk.say(action.answer)
+        await spk.end()
+        return
+      }
+      const { text } = await ask(hindiShortcut(said), history.current, {
         onText: (delta) => {
           if (stale()) return
           if (!started) {
@@ -222,6 +233,7 @@ export default function App() {
 
   /** What the voice loop should do with what it hears, derived from phase. */
   const mode = (): VoiceMode => {
+    if(document.querySelector('.voice-panel[open]'))return 'deaf'
     switch (store.getState().phase) {
       case 'offline':
       case 'boot':
@@ -257,7 +269,7 @@ export default function App() {
     // straight over the greeting instead of waiting it out.
     const greeting = createSpeaker()
     speaker.current = greeting
-    greeting.say(attention())
+    greeting.say(speechProfile().language==='hinglish'?'Haan Lavish, bolo.':speechProfile().language==='hi-IN'?'हाँ लविश, बोलो।':attention())
     void greeting.end()
 
     listen(AWAIT_SPEECH_MS)
@@ -295,6 +307,11 @@ export default function App() {
 
     // People keep using his name as a vocative once they're already talking to
     // him. Strip it rather than sending "jarvis" to the model as a question.
+    text=text.replace(/^(?:हे |हेलो )?(?:जार्विस|जारविस|जार्वीस|जार्विश|जॉर्विस)[\s,।.!?]*/i,'')
+    if (/^(?:stop|ruko|ruk ja|bas karo|रुको|बस करो|रुक जाओ|चुप)[.!?।]*$/i.test(text.trim())) {
+      goDormant()
+      return
+    }
     if (BARE_NAME.test(text)) {
       listen(AWAIT_SPEECH_MS)
       return
@@ -322,7 +339,7 @@ export default function App() {
     // The ignition button and the space bar can both land here, and the phase
     // only moves after the first await — so without this a double press boots
     // twice, arming two voice loops and two download polls.
-    if (booting.current) return
+    if (booting.current || document.querySelector('.voice-panel[open]')) return
     booting.current = true
 
     try {
@@ -473,7 +490,7 @@ export default function App() {
     // "Hey Jarvis" isn't waiting on an 86MB download. Deliberately not awaited
     // — if it's slow, JARVIS comes up on the system voice and swaps over the
     // moment the model is ready.
-    if (TTS_ENGINE === 'kokoro') {
+    if (TTS_ENGINE === 'kokoro' && speechProfile().engine === 'configured') {
       void kokoro.load()
       voicePoll.current = setInterval(() => {
         const p = kokoro.loadProgress()
@@ -579,10 +596,11 @@ export default function App() {
     pump()
 
     const onKey = (e: KeyboardEvent) => {
+      if(document.querySelector('.voice-panel[open]'))return
       const tag = (e.target as HTMLElement)?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement)?.closest('.voice-access')) return
 
-      // V auditions the next British voice installed on this machine. Which
+      // V auditions the next matching voice installed on this machine. Which
       // ones exist varies per Mac, so hearing them beats trusting a ranking.
       // Bare V only — ⌘V and ⌃V are paste, and swallowing those was rude.
       if (
@@ -701,6 +719,7 @@ export default function App() {
     <>
       <Scene />
       <Hud />
+      <VoicePanel />
       <Boot />
       <Diagnostics />
       <Ignition onStart={() => void powerOn()} />

@@ -1,0 +1,185 @@
+.voice-access,
+.voice-panel button {
+  border: 1px solid #288ed0aa;
+  background: #041828f5;
+  color: #a8e8ff;
+  padding: 10px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: 600 12px system-ui;
+}
+.voice-access {
+  position: fixed;
+  z-index: 21;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  font: 11px monospace;
+  letter-spacing: 0.14em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 30px;
+  box-shadow: 0 0 20px #007aff20;
+  white-space: nowrap;
+}
+.voice-access span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.voice-access i {
+  width: 2px;
+  background: #56dfff;
+  box-shadow: 0 0 5px #00aaff;
+}
+.voice-panel {
+  background: linear-gradient(145deg, #0c293f, #04101e 65%);
+  border: 1px solid #2377a8;
+  color: #eafaff;
+  max-height: 88dvh;
+  width: min(445px, 94vw);
+  padding: 24px;
+  border-radius: 18px;
+  font: 14px/1.5 system-ui;
+}
+.voice-panel::backdrop {
+  background: #010915cc;
+  backdrop-filter: blur(8px);
+}
+.voice-panel header,
+.voice-panel form {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.voice-panel h2 {
+  margin: 4px 0;
+  font-size: 24px;
+  font-weight: 500;
+}
+.voice-panel small,
+.voice-panel footer {
+  font: 12px monospace;
+  letter-spacing: 0.09em;
+  color: #63d9ff;
+}
+.voice-panel label,
+.voice-panel footer {
+  display: block;
+  margin-top: 12px;
+}
+.voice-panel select,
+.voice-panel input {
+  width: 100%;
+  display: block;
+  accent-color: #50ccff;
+  margin: 6px 0 10px;
+}
+.voice-panel select,
+.voice-panel input:not([type='range']) {
+  padding: 10px;
+  border-radius: 6px;
+  background: #030f1d;
+  border: 1px solid #265578;
+  color: #ebf7ff;
+  font-size: 14px;
+}
+.voice-panel p,
+.voice-panel summary {
+  font-size: 13px;
+  color: #9bbcd0;
+}
+.voice-panel button:hover,
+.voice-access:hover {
+  background: #104169;
+}
+.voice-panel button:disabled {
+  opacity: 0.45;
+}
+.voice-panel summary {
+  cursor: pointer;
+}
+.voice-panel button + button {
+  margin-left: 5px;
+}
+.ignition {
+  background: radial-gradient(circle at center, #072e50 0%, #011327 33%, #010711 65%, #00050b);
+}
+.ignition .ignition-ring {
+  width: min(80vmin, 62vh);
+  height: min(80vmin, 62vh);
+  border-color: #1d91ea50;
+  border-top-color: #6feaff;
+  box-shadow:
+    inset 0 0 45px #0084ff22,
+    0 0 55px #005bbb26;
+}
+.reactor-dial {
+  position: absolute;
+  width: min(91vmin, 71vh);
+  height: min(91vmin, 71vh);
+  filter: drop-shadow(0 0 6px #009dff7a);
+  pointer-events: none;
+}
+.reactor-dial .spin {
+  transform-origin: center;
+  animation: ignitionSpin 42s linear infinite reverse;
+}
+.ignition .ignition-label {
+  position: relative;
+  gap: 1.4vmin;
+}
+.ignition .ignition-word {
+  font-size: clamp(11px, 1.65vmin, 18px);
+  color: #9cedff;
+  letter-spacing: 0.32em;
+}
+.ignition .ignition-sub {
+  font-size: clamp(7px, 1vmin, 12px);
+  opacity: 0.8;
+  letter-spacing: 0.14em;
+}
+.dial-title {
+  font-size: clamp(16px, 4vmin, 42px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #e1f8ff;
+  text-shadow: 0 0 22px #00acff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reactor-dial .spin {
+    animation: none;
+  }
+}
+.hud-bottom {
+  bottom: 72px;
+}
+.voice-panel header {
+  position: sticky;
+  top: -24px;
+  background: #0a2134;
+  z-index: 1;
+  padding: 10px 0;
+}
+.voice-panel header h2 {
+  font-size: 21px;
+}
+@media (max-width: 640px) {
+  .hud .hud-top {
+    padding: 0 20px;
+    top: 23px;
+  }
+  .hud .brand-sub,
+  .hud-bottom .hint {
+    display: none;
+  }
+  .hud .brand-mark {
+    font-size: 13px;
+    letter-spacing: 0.18em;
+  }
+  .hud .status {
+    font-size: 10px;
+  }
+}

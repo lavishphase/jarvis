@@ -73,3 +73,17 @@ test('local tools bypass cloud and chat history', async () => {
   assert.equal(calls.length, 1)
   assert.equal(calls[0].length, 1)
 })
+
+test('spoken multi-word tool names and Hindi number input resolve locally', () => {
+  for (const [name, t] of tools) {
+    assert.equal(
+      toolCommand('tool chalao ' + name.replaceAll('-', ' ') + ': ' + t.example),
+      toolCommand('tool ' + name + ': ' + t.example),
+      name,
+    )
+  }
+  assert.equal(toolCommand('hisaab karo square root 81'), '9')
+  assert.equal(toolCommand('हिसाब करो square root ८१।'), '9')
+  assert.equal(toolCommand('tool square 12'), '144')
+  assert.equal(toolCommand('tool word count: I love physics'), '3')
+})

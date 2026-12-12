@@ -1,3 +1,4 @@
+import { configureSpeech, ranked, micLocale, speechProfile, saveSpeech, spokenLocale } from './speechProfile'
 import {
   env,
   USE_ELEVENLABS,
@@ -144,7 +145,7 @@ export function speakingNow(): string {
 
 /** Sentence end, allowing a closing quote or bracket — curly ones included,
  *  since models emit typographic punctuation far more often than ASCII. */
-const SENTENCE_END = /([.!?]["'')\]”’]?\s)|(\n\n)/
+const SENTENCE_END = /[।॥。！？؟]|([.!?]["'')\]”’]?\s)|(\n\n)/
 
 /** Full stops that are not sentence ends. Cutting on these puts an audible
  *  gap inside "Mr. Stark" and reads as a stutter. */
@@ -162,88 +163,26 @@ const MAX_UNSPOKEN = 220
 // Voice selection
 // ---------------------------------------------------------------------------
 
-const VOICE_PREF_KEY = 'jarvis.voice'
-
-/**
- * Rank installed voices by how close they are to the character: a British
- * male, low and level, not a novelty voice.
- *
- * The big win on macOS is the Enhanced/Premium variant of Daniel. The stock
- * "Daniel" is a compact voice from a decade ago and sounds it; the Enhanced
- * download is free (System Settings → Accessibility → Spoken Content → System
- * Voice → Manage Voices) and once installed it appears here automatically.
- */
-function score(v: SpeechSynthesisVoice): number {
-  const n = v.name.toLowerCase()
-  let s = 0
-
-  // The macOS British male, and the closest thing to the character available
-  // without leaving the machine.
-  if (n.startsWith('daniel')) s += 100
-  else if (n.includes('google uk english male')) s += 85
-  else if (/\b(oliver|arthur|jamie|malcolm)\b/.test(n)) s += 80
-  // Newer macOS en-GB male voices — casual, but serviceable.
-  else if (/\b(reed|rocko|eddy)\b/.test(n)) s += 40
-
-  // Higher-quality variants of whatever matched above.
-  if (n.includes('premium')) s += 30
-  else if (n.includes('enhanced')) s += 20
-
-  if (/en[-_]gb/i.test(v.lang)) s += 25
-  else if (/^en/i.test(v.lang)) s += 5
-
-  // Voices that clearly aren't a butler.
-  if (/grandma|grandpa|bubbles|jester|bells|boing|whisper|zarvox|superstar|trinoids|wobble|bahh|organ|cellos|bad news|good news/.test(n)) {
-    s -= 200
-  }
-  // Female-presenting names across the English sets.
-  if (/\b(flo|sandy|shelley|kate|serena|fiona|moira|karen|tessa|samantha|zoe|allison|ava|susan)\b/.test(n)) {
-    s -= 60
-  }
-
-  return s
-}
-
-/** Only voices that scored on a name match, not merely on being English —
- *  otherwise the picker cycles through a dozen US novelty voices. */
-const USABLE = 40
-
-/** Best-first list of usable voices — also what the voice picker cycles. */
 export function candidateVoices(): SpeechSynthesisVoice[] {
-  return speechSynthesis
-    .getVoices()
-    .filter((v) => /^en/i.test(v.lang))
-    .map((v) => ({ v, s: score(v) }))
-    .filter((x) => x.s >= USABLE)
-    .sort((a, b) => b.s - a.s)
-    .map((x) => x.v)
+  if(typeof speechSynthesis==='undefined')return []
+  return ranked(speechSynthesis.getVoices(),micLocale(speechProfile()))
 }
-
-let cachedVoice: SpeechSynthesisVoice | null | undefined
-
-function pickVoice(): SpeechSynthesisVoice | null {
-  if (cachedVoice !== undefined) return cachedVoice
-  const all = speechSynthesis.getVoices()
-  if (!all.length) return null // not loaded yet — try again next utterance
-
-  // Honour an explicit choice made with the voice picker. A saved name that no
-  // longer resolves is dropped rather than left to resurrect itself silently
-  // if that voice is ever reinstalled.
-  const saved = localStorage.getItem(VOICE_PREF_KEY)
-  if (saved) {
-    const hit = all.find((v) => v.name === saved)
-    if (hit) return (cachedVoice = hit)
-    localStorage.removeItem(VOICE_PREF_KEY)
-  }
-
-  cachedVoice = candidateVoices()[0] ?? all.find((v) => /^en/i.test(v.lang)) ?? null
-  return cachedVoice
+function pickVoice(){
+  if(typeof speechSynthesis==='undefined')return null
+  const p=speechProfile(),locale=micLocale(p)
+  return ranked(speechSynthesis.getVoices(),locale,p.voices[locale])[0]??null
+}
+function systemOnly(text:string){
+  const p=speechProfile()
+  if(p.engine==='system')return true
+  return !(USE_ELEVENLABS||caps().tts)&&!spokenLocale(text,p).startsWith('en-')
 }
 
 /** What the HUD should show. Reports the engine actually in use rather than
  *  always naming a speechSynthesis voice that a cloud or neural engine has
  *  quietly replaced. */
 export function currentVoiceName(): string {
+  if(systemOnly(''))return pickVoice()?.name??micLocale(speechProfile())
   if (USE_ELEVENLABS || caps().tts) return 'ElevenLabs'
   if (TTS_ENGINE === 'kokoro' && !kokoro.isUnavailable()) {
     return KOKORO_VOICE.replace(/^bm_/, '')
@@ -259,23 +198,10 @@ export function cycleVoice(): string {
   const now = pickVoice()
   const i = list.findIndex((v) => v.name === now?.name)
   const next = list[(i + 1) % list.length]
-  localStorage.setItem(VOICE_PREF_KEY, next.name)
-  cachedVoice = next
+  const p=speechProfile()
+  saveSpeech({...p,engine:'system',voices:{...p.voices,[micLocale(p)]:next.voiceURI||next.name}})
   return next.name
 }
-
-// Voices load asynchronously in Chrome; the first call usually returns nothing.
-if (typeof speechSynthesis !== 'undefined') {
-  speechSynthesis.addEventListener('voiceschanged', () => {
-    cachedVoice = undefined
-    pickVoice()
-  })
-  pickVoice()
-}
-
-// ---------------------------------------------------------------------------
-// Shared output analyser
-// ---------------------------------------------------------------------------
 
 /**
  * One AudioContext for every sentence ever spoken.
@@ -373,6 +299,10 @@ export function createSpeaker(): Speaker {
 
   /** null means "no audio pipeline, use the system voice directly". */
   function synthesise(text: string): Promise<string | null> | null {
+    if(systemOnly(text)){
+      diag.engine='system'
+      return null
+    }
     // Prefer the ElevenLabs voice whenever the bridge reports it is available —
     // for a demo the timbre is worth the round trip, and this is what makes the
     // premium path automatic with no flag to set. It falls back to the browser
@@ -436,7 +366,7 @@ export function createSpeaker(): Speaker {
       }
 
       const spoke = await speakNative(item.text)
-      if (spoke || cancelled) return
+      if (spoke || cancelled || systemOnly(item.text)) return
 
       // The OS voice produced no sound. That is not recoverable by retrying it,
       // so latch it off and rescue this sentence through the bridge's speech
@@ -472,20 +402,14 @@ export function createSpeaker(): Speaker {
       //
       // resume() is the documented un-wedge. It is a no-op when nothing is
       // paused, so it is safe to fire before every utterance.
+      if(typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined'){
+        diag.lastError='Speech synthesis unavailable'
+        resolve(false)
+        return
+      }
       speechSynthesis.resume()
-
       const u = new SpeechSynthesisUtterance(text)
-      const voice = pickVoice()
-      if (voice) u.voice = voice
-      u.lang = voice?.lang ?? 'en-GB'
-      // Deliberate, and deliberately invariant — the character's pace does not
-      // change with stakes, and that steadiness is most of the effect. This
-      // lands around 130 wpm, below the median for film dialogue.
-      u.rate = 0.92
-      // Mid-baritone, and *not* pushed lower for gravitas. The voice is
-      // clarity-weighted rather than chest-weighted; dropping it further reads
-      // as a film-trailer voiceover, which is the wrong character entirely.
-      u.pitch = 0.95
+      configureSpeech(u,speechProfile(),speechSynthesis.getVoices())
 
       // speechSynthesis exposes no amplitude, so drive the reactor from a
       // synthetic envelope. It only has to look like speech, not match it.

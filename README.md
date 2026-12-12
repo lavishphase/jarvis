@@ -1,5 +1,14 @@
 # J.A.R.V.I.S.
 
+## Blue HUD and multilingual speech
+
+![JARVIS startup screen](docs/blue-hud.png)
+
+Open **Voice** before initialising or while JARVIS is on standby. Try **Play sample**, pick a voice marked Natural or Neural when available, and adjust pitch and speed. Defaults are 0.87 and 0.92. Changes are saved per browser origin. Online voices and browser dictation can require internet access. Configured ElevenLabs transcription can still handle the microphone independently of the playback selector. Choose **Configured provider** for a previously configured Kokoro or ElevenLabs playback setup. Browser pitch and speed apply only to browser playback.
+
+Hinglish uses en-IN for browser recognition and Indian English for Roman text. Devanagari sentences select Hindi. Other scripts use best-effort matching. For Hindi dictation or a language sharing a script with another, choose the specific language. The selector includes 67 presets, device languages and a custom locale field. Device voices, recognition and the selected chat model determine actual coverage. The selector does not translate text. Press Space if the recogniser misses the wake word.
+
+Try “Hey Jarvis”, “जार्विस”, “thoda dheere bolo”, “awaaz heavy karo”, “Hindi mode”, “Hinglish mode” or “normal voice”. Voice adjustments select browser playback. In Cloud or Ollama mode, try “hisaab karo square root 81”. Multi-word tool names can use spaces. Hindi shortcuts include “कैलकुलेटर खोलो” and “आज के काम” with the corresponding desktop permissions.
 ## Workflow studio
 
 Open **TOOLS → Workflow studio** to chain operations, create batch reports or run 18 recipes. For folders, launch `Start-JARVIS-Batch.cmd`. See [setup and command examples](docs/WORKFLOWS.md).
