@@ -371,6 +371,10 @@ OS firewall: other apps and browser speech or network-backed voices may
 use the internet. Initial app/model downloads need a connection. Speed
 and plan quality depend on the model and hardware.
 
+Use `study results`, `study weak`, or `study week` after a quiz for local results. Only topic and match/skip outcomes are retained, not submitted answers.
+
+See the [500-target feature catalog](docs/FEATURE-CATALOG.md) for implementation evidence and gaps. Use `npm run features -- --area Study` to view a specific area.
+
 See the [Ultimate roadmap](docs/ULTIMATE-ROADMAP.md) for shipped boundaries
 and the remaining wishlist areas.
 

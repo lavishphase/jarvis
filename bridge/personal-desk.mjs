@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { createStudyQuiz, runStudy, studyHelp, validCards } from './study-cards.mjs'
+import { createStudyQuiz, runStudy, studyHelp, validCards, validStudyHistory, STUDY_HISTORY_LIMIT } from './study-cards.mjs'
 
 const KINDS = ['note', 'todo', 'goal']
 const LIMIT = 300
@@ -19,7 +19,7 @@ const deskHelp = [
 
 export function personalDeskIntent(input) {
   const text = input.trim().replace(/^(?:hey\s+)?jarvis[, :]\s*/i, '')
-  if (/^study(?:$|\s+(?:help|add:|answer:|(?:due|next|stats|check|reveal|rate|plan|quiz|from\s+note)(?:\s|$)))/i.test(text)) return 'study ' + (text.slice(5).trim() || 'help')
+  if (/^study(?:$|\s+(?:help|add:|answer:|(?:due|next|stats|check|reveal|rate|plan|quiz|results|weak|week|from\s+note)(?:\s|$)))/i.test(text)) return 'study ' + (text.slice(5).trim() || 'help')
   if (/^desk\b/i.test(text)) return text.slice(4).trim() || 'help'
   const aliases = [
     [/^(?:yaad rakh(?:o|na)?|note likh(?:o)?):\s*(.*)$/i, 'note'],
@@ -47,7 +47,8 @@ const rows = (items, empty) => items.length
 
 function validState(state) {
   if (state?.version !== 1 || !Array.isArray(state.items) || state.items.length > LIMIT
-    || ('cards' in state && !validCards(state.cards, dateValid))) return false
+    || ('cards' in state && !validCards(state.cards, dateValid))
+    || ('studyHistory' in state && !validStudyHistory(state.studyHistory, dateValid))) return false
   const ids = new Set()
   return state.items.every((r) => {
     if (!r || typeof r.id !== 'string' || !/^[0-9a-f]{8}$/.test(r.id) || ids.has(r.id)
@@ -64,7 +65,8 @@ export function createPersonalDesk({ root = join(homedir(), 'JARVIS', 'personal-
   const file = join(root, 'desk.json')
   let queue = Promise.resolve()
   let pending = 0
-  const quiz = createStudyQuiz()
+  let completedAttempts
+  const quiz = createStudyQuiz({ onComplete: (attempts) => { completedAttempts = attempts } })
   async function load() {
     await mkdir(root, { recursive: true, mode: 0o700 })
     if (!(await lstat(root)).isDirectory()) throw new Error('Unsupported desk directory')
@@ -96,7 +98,16 @@ export function createPersonalDesk({ root = join(homedir(), 'JARVIS', 'personal-
       if (/^help$/i.test(study[1])) return answer(studyHelp)
       const state = await load()
       signal.throwIfAborted()
-      if (/^(?:quiz(?:\s|$)|answer:)/i.test(study[1])) return answer(quiz(study[1], state.cards ?? []))
+      if (/^(?:quiz(?:\s|$)|answer:)/i.test(study[1])) {
+        completedAttempts = undefined
+        const message = quiz(study[1], state.cards ?? [])
+        if (completedAttempts) {
+          state.studyHistory = [...(state.studyHistory ?? []), { date: dateLocal(clock()), attempts: completedAttempts }]
+            .slice(-STUDY_HISTORY_LIMIT)
+          await save(state, signal)
+        }
+        return answer(message)
+      }
       const result = runStudy(study[1], state, clock, (records) => {
         let id
         do { id = randomUUID().slice(0, 8) } while (records.some((card) => card.id === id))
