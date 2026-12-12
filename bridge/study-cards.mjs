@@ -1,6 +1,7 @@
 import {randomInt} from 'node:crypto'
 
 export const CARD_LIMIT = 350
+export const STUDY_HISTORY_LIMIT = 60
 const intervals = [1, 3, 7, 14, 30, 60]
 const field = (s, max) => typeof s === 'string' && s.trim().length > 0 && s.length <= max
 const dateKey = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -21,6 +22,7 @@ export const studyHelp = [
   'study rate ID again|good · study plan MINUTES [Topic]',
   'study quiz COUNT [Topic] · study answer: YOUR ANSWER',
   'study quiz skip · study quiz stop',
+  'study results · study weak · study week',
   'study help',
 ].join('\n')
 
@@ -36,11 +38,49 @@ export function validCards(cards, dateValid) {
   })
 }
 
+export function validStudyHistory(history, dateValid) {
+  return Array.isArray(history) && history.length <= STUDY_HISTORY_LIMIT &&
+    history.every(result => result && dateValid(result.date) &&
+      Array.isArray(result.attempts) && result.attempts.length >= 1 && result.attempts.length <= 15 &&
+      result.attempts.every(a => a && field(a.topic, 60) && ['exact', 'different', 'skipped'].includes(a.outcome)))
+}
+
+function studyAnalytics(op, history, now) {
+  const format = attempts => {
+    const count = name => attempts.filter(a => a.outcome === name).length
+    return `${count('exact')}/${attempts.length} exact · ${count('different')} different wording · ${count('skipped')} skipped`
+  }
+  if (op === 'week') {
+    const today = dateKey(now)
+    const cutoff = future(now, -6)
+    const recent = history.filter(r => r.date >= cutoff && r.date <= today)
+    return `Last 7 local days (${cutoff} to ${today}) · ${recent.length} completed quizzes\n` +
+      (recent.length ? format(recent.flatMap(r => r.attempts)) : 'No completed quizzes in this period.')
+  }
+  if (!history.length) return 'No completed quizzes yet. Try study quiz 5 [Topic].'
+  if (op === 'results') return 'Recent completed quizzes\n' + history.slice(-10).reverse()
+    .map(r => r.date + ' · ' + format(r.attempts)).join('\n')
+  const groups = new Map()
+  for (const a of history.flatMap(r => r.attempts)) {
+    const key = normalize(a.topic)
+    const g = groups.get(key) ?? { topic: a.topic.replace(/\s+/g, ' '), review: 0, total: 0 }
+    g.total++
+    if (a.outcome !== 'exact') g.review++
+    groups.set(key, g)
+  }
+  const list = [...groups.values()].filter(g => g.review).sort((a, b) =>
+    b.review / b.total - a.review / a.total || b.review - a.review || a.topic.localeCompare(b.topic))
+  return list.length ? 'Topics to review · different wording is not necessarily wrong\n' +
+    list.slice(0, 10).map(g => `${g.topic}: ${g.review}/${g.total} different or skipped`).join('\n')
+    : 'No different answers or skips in your saved quiz results.'
+}
+
 export function runStudy(cmd, state, clock, makeId) {
   if (/^help$/i.test(cmd)) return answer(studyHelp)
   const now = clock()
   const today = dateKey(now)
   const cards = state.cards ?? []
+  if (/^(results|weak|week)$/i.test(cmd)) return answer(studyAnalytics(cmd.toLowerCase(), state.studyHistory ?? [], now))
   const add = cmd.match(/^add:\s*([\s\S]*)$/i)
   if (add) {
     const parts = add[1].split('|').map((part) => part.trim())
@@ -152,7 +192,7 @@ export function runStudy(cmd, state, clock, makeId) {
 const quizPrompt = quiz => 'Question ' + (quiz.index + 1) + ' of ' + quiz.cards.length + ' · ' + quiz.cards[quiz.index].topic
   + '\n' + quiz.cards[quiz.index].question + '\nstudy answer: YOUR ANSWER · study quiz skip'
 
-export function createStudyQuiz({random = randomInt} = {}) {
+export function createStudyQuiz({random = randomInt, onComplete = () => {}} = {}) {
   let quiz
   const choose = (cmd, cards) => {
     const n = cmd.match(/^quiz\s+([0-9]{1,2})(?:\s+(.{1,60}))?$/i)
@@ -165,7 +205,7 @@ export function createStudyQuiz({random = randomInt} = {}) {
       const index = random(pool.length)
       picked.push(pool.splice(index, 1)[0])
     }
-    quiz = {cards: picked,index: 0,exact: 0,skipped: 0}
+    quiz = {cards: picked,index: 0,exact: 0,skipped: 0,attempts: []}
     return quizPrompt(quiz)
   }
   return (cmd, cards) => {
@@ -183,12 +223,15 @@ export function createStudyQuiz({random = randomInt} = {}) {
     const correct = !skip && normalize(attempt[1]) === normalize(card.answer)
     if (skip) quiz.skipped++
     if (correct) quiz.exact++
+    quiz.attempts.push({ topic: card.topic, outcome: correct ? 'exact' : skip ? 'skipped' : 'different' })
     quiz.index++
     const feedback = correct ? 'Matches your saved answer.' :
       (skip ? 'Skipped.' : 'Not an exact match; other wording can still be right.') + '\nSaved answer: ' + card.answer
     if (quiz.index < quiz.cards.length) return feedback + '\n\n' + quizPrompt(quiz)
     const score = 'Quiz finished: ' + quiz.exact + '/' + quiz.cards.length + ' exact matches; ' + quiz.skipped + ' skipped.'
+    const attempts = quiz.attempts
     quiz = undefined
+    onComplete(attempts)
     return feedback + '\n\n' + score
   }
 }
