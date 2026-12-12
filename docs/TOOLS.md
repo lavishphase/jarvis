@@ -1,0 +1,548 @@
+# Local tools
+
+Open the Tools dashboard for editable examples. In cloud or Ollama chat type `tool NAME` to see the input order.
+
+
+## Maths
+
+- `square` — x
+- `cube` — x
+- `square-root` — x
+- `cube-root` — x
+- `reciprocal` — x
+- `absolute` — x
+- `sign` — x
+- `floor` — x
+- `ceiling` — x
+- `round` — x
+- `fraction` — x
+- `exponential` — x
+- `natural-log` — x
+- `log-two` — x
+- `log-ten` — x
+- `sine` — degrees
+- `cosine` — degrees
+- `tangent` — degrees
+- `hyperbolic-sine` — x
+- `hyperbolic-cosine` — x
+- `hyperbolic-tangent` — x
+- `arcsine` — x
+- `arccosine` — x
+- `arctangent` — x
+- `scientific-notation` — x
+- `engineering-notation` — x
+- `indian-grouping` — x
+- `power` — base exponent
+- `nth-root` — x degree
+- `log-base` — x base
+- `remainder` — value divisor
+- `gcd` — a b
+- `lcm` — a b
+- `reduce-ratio` — a b
+- `factorial` — n
+- `permutations` — n r
+- `combinations` — n r
+- `binomial-row` — power
+- `fibonacci` — index
+- `prime-factors` — n
+- `prime-test` — n
+- `divisors` — n
+- `digit-sum` — n
+- `triangular` — n
+- `sum-squares` — n
+- `arithmetic-term` — first difference n
+- `arithmetic-series` — first difference n
+- `geometric-term` — first ratio n
+- `geometric-series` — first ratio n
+- `quadratic` — a b c
+- `quadratic-vertex` — a b c
+- `solve-linear` — a b c d e f
+- `determinant` — a b c d
+- `matrix-inverse` — a b c d
+- `dot-product` — x1 y1 z1 x2 y2 z2
+- `cross-product` — x1 y1 z1 x2 y2 z2
+- `vector-length` — x y z
+- `unit-vector` — x y z
+- `polar` — x y
+- `cartesian` — radius degrees
+- `percent-of` — percent total
+- `percent-change` — old new
+- `percentage` — part total
+- `percent-difference` — a b
+- `reverse-percent` — final increasePercent
+- `linear-interpolation` — x1 y1 x2 y2 x
+
+## Geometry
+
+- `distance` — x1 y1 x2 y2
+- `midpoint` — x1 y1 x2 y2
+- `slope` — x1 y1 x2 y2
+- `point-line-distance` — x y A B C
+- `rotate-point` — x y degrees
+- `triangle-centroid` — x1 y1 x2 y2 x3 y3
+- `triangle-area` — base height
+- `heron` — a b c
+- `triangle-inradius` — a b c
+- `triangle-circumradius` — a b c
+- `cosine-rule` — a b angleDegrees
+- `hypotenuse` — leg1 leg2
+- `missing-leg` — leg hypotenuse
+- `rectangle-area` — width height
+- `rectangle-perimeter` — width height
+- `trapezoid-area` — base1 base2 height
+- `rhombus-perimeter` — diagonal1 diagonal2
+- `circle-area` — radius
+- `circumference` — radius
+- `arc-length` — radius degrees
+- `sector-area` — radius degrees
+- `segment-area` — radius degrees
+- `chord` — radius degrees
+- `annulus-area` — inner outer
+- `ellipse-area` — semiMajor semiMinor
+- `ellipse-perimeter-estimate` — a b
+- `polygon-area` — sides sideLength
+- `polygon-angle` — sides
+- `polygon-diagonals` — sides
+- `box-volume` — length width height
+- `box-surface` — length width height
+- `sphere-volume` — radius
+- `sphere-surface` — radius
+- `cylinder-volume` — radius height
+- `cylinder-surface` — radius height
+- `cone-volume` — radius height
+- `cone-surface` — radius height
+- `frustum-volume` — r1 r2 height
+- `torus-volume` — minorRadius majorRadius
+- `torus-surface` — minorRadius majorRadius
+- `pyramid-volume` — baseArea height
+
+## Physics · SI
+
+- `velocity` — displacement time
+- `acceleration` — initialV finalV time
+- `final-speed-squared` — initialV acceleration displacement
+- `displacement` — initialV acceleration time
+- `free-fall-time` — height
+- `pendulum-period` — length
+- `spring-period` — mass stiffness
+- `spring-energy` — stiffness extension
+- `kinetic-energy` — mass speed
+- `potential-energy` — mass height
+- `gravitational-force` — mass1 mass2 distance
+- `orbital-speed` — centralMass radius
+- `escape-speed` — mass radius
+- `centripetal-force` — mass speed radius
+- `impulse` — mass initialV finalV
+- `collision-speed` — mass1 v1 mass2 v2
+- `work` — force distance degrees
+- `torque` — force arm degrees
+- `rotational-energy` — inertia angularSpeed
+- `angular-frequency` — Hz
+- `fluid-pressure` — density depth
+- `buoyancy` — fluidDensity displacedVolume
+- `bernoulli-total` — pressure density speed height
+- `viscous-drag` — viscosity radius speed
+- `reynolds` — density speed length viscosity
+- `young-modulus` — force area length extension
+- `thermal-expansion` — length coefficient deltaK
+- `specific-heat-energy` — mass specificHeat deltaK
+- `heat-flow-rate` — conductivity area deltaK thickness
+- `blackbody-power` — area kelvin
+- `wien-peak` — kelvin
+- `carnot-efficiency` — coldK hotK
+- `gas-pressure` — moles kelvin volume
+- `rms-speed` — kelvin kgPerMol
+- `molecular-energy` — kelvin
+- `sound-level-db` — intensity
+- `beats` — frequency1 frequency2
+- `string-frequency` — length tension linearDensity
+- `doppler` — sourceHz waveSpeed observerTowards sourceTowards
+- `snell-angle` — n1 n2 incidenceDeg
+- `critical-angle` — outsideIndex insideIndex
+- `lens-image-distance` — focalLength realObjectDistance
+- `fringe-width` — wavelength screenDistance slitSpacing
+- `photon-energy` — wavelength
+- `de-broglie` — mass speed
+- `mass-energy` — mass
+- `coulomb-force` — charge1 charge2 distance
+- `electric-field` — charge distance
+- `parallel-capacitance-plates` — area gap relativePermittivity
+- `capacitor-energy` — capacitance voltage
+- `wire-resistance` — resistivity length area
+- `joule-heating` — current resistance time
+- `electric-power` — voltage resistance
+- `magnetic-force` — charge speed tesla degrees
+- `solenoid-field` — turns current length
+- `resonance` — henry farad
+- `ac-impedance` — resistance henry farad Hz
+
+## Chemistry
+
+- `molarity` — grams gramsPerMol litres
+- `molality` — grams gramsPerMol solventGrams
+- `particles` — moles
+- `mole-fraction` — molesA molesB
+- `dilution-volume` — stockM targetM finalMl
+- `ph` — hydrogenM
+- `buffer-ph` — pKa base acid
+- `osmotic-pressure` — vanHoff molarity kelvin
+- `boiling-rise` — vanHoff Kb molality
+- `gibbs-energy` — enthalpyJ kelvin entropyJPerK
+- `equilibrium-constant` — deltaGJPerMol kelvin
+- `first-order-half-life` — rate
+- `decay` — initial time halfLife
+- `arrhenius` — prefactor activationJPerMol kelvin
+- `bond-order` — bonding antibonding
+- `gas-density` — pressurePa kgPerMol kelvin
+
+## Creator
+
+- `video-size-mb` — videoKbps audioKbps seconds
+- `video-budget-kbps` — maxMB seconds audioKbps
+- `frame-count` — seconds fps
+- `frame-time-ms` — fps
+- `slow-motion-duration` — seconds capturedFPS timelineFPS
+- `speed-up-percent` — originalSeconds targetSeconds
+- `montage-duration` — clips secondsEach overlap
+- `audio-size-mb` — sampleHz bits channels seconds
+- `audio-gain-db` — currentPeak targetPeak
+- `pitch-ratio` — semitones
+- `beat-duration-ms` — bpm
+- `beat-markers` — bpm count
+- `bars-duration` — bpm beatsPerBar bars
+- `midi-frequency` — note
+- `nearest-midi` — Hz
+- `aspect-fit` — width height targetW targetH
+- `center-crop` — width height targetW targetH
+- `pixel-density` — width height inches
+- `print-pixels` — widthCm heightCm dpi
+- `raw-image-mb` — width height bitsPerPixel
+- `megapixels` — width height
+- `script-budget` — seconds wordsPerMinute
+- `caption-seconds` — characters charsPerSecond
+- `watch-hours` — views avgSeconds
+- `views-needed` — goalHours currentHours avgSeconds
+- `engagement-rate` — likes comments shares views
+- `revenue-per-thousand` — earnings views
+- `funnel-orders` — impressions clickPercent purchasePercent
+- `upload-minutes` — MB Mbps
+- `posting-interval-hours` — days posts
+
+## Business
+
+- `simple-interest` — principal annualPercent years
+- `compound-balance` — principal annualPercent years periodsPerYear
+- `emi` — principal annualPercent months
+- `savings-target-monthly` — goal saved months
+- `cagr` — start end years
+- `present-value` — future ratePercent years
+- `annuity-value` — deposit periodicPercent periods
+- `discount-price` — price discountPercent
+- `stacked-discount` — firstPercent secondPercent
+- `inclusive-tax-part` — gross ratePercent
+- `margin-price` — cost desiredMarginPercent
+- `gross-margin` — cost sale
+- `break-even-units` — fixedCost unitCost price
+- `order-profit` — sale cost shipping feePercent adCost
+- `inventory-reorder` — dailySales leadDays safetyStock
+- `economic-order-quantity` — annualDemand orderCost holdingCost
+- `inventory-days` — averageStock annualUnits
+- `straight-depreciation` — cost salvage life
+- `declining-book-value` — cost annualPercent years
+- `runway-months` — cash monthlySpend monthlyIncome
+- `split-bill` — total tipPercent people
+- `fuel-cost` — km kmPerL pricePerL
+- `power-cost` — watts hours days ratePerKWh
+- `exam-score` — correct wrong marks penalty
+- `study-daily-target` — total completed days
+- `focus-cycles` — minutes focus break
+- `attendance-needed` — attended held targetPercent
+
+## Statistics
+
+- `sum` — numbers separated by spaces
+- `product` — numbers separated by spaces
+- `mean` — numbers separated by spaces
+- `median` — numbers separated by spaces
+- `minimum` — numbers separated by spaces
+- `maximum` — numbers separated by spaces
+- `range` — numbers separated by spaces
+- `mode` — numbers separated by spaces
+- `frequency-table` — numbers separated by spaces
+- `distinct-count` — numbers separated by spaces
+- `geometric-mean` — numbers separated by spaces
+- `harmonic-mean` — numbers separated by spaces
+- `root-mean-square` — numbers separated by spaces
+- `population-variance` — numbers separated by spaces
+- `sample-variance` — numbers separated by spaces
+- `standard-deviation` — numbers separated by spaces
+- `standard-error` — numbers separated by spaces
+- `variation-percent` — numbers separated by spaces
+- `mean-absolute-deviation` — numbers separated by spaces
+- `median-absolute-deviation` — numbers separated by spaces
+- `skewness` — numbers separated by spaces
+- `excess-kurtosis` — numbers separated by spaces
+- `quartiles` — numbers separated by spaces
+- `deciles` — numbers separated by spaces
+- `interquartile-range` — numbers separated by spaces
+- `iqr-outliers` — numbers separated by spaces
+- `z-scores` — numbers separated by spaces
+- `min-max-scale` — numbers separated by spaces
+- `share-percent` — numbers separated by spaces
+- `dense-rank` — numbers separated by spaces
+- `number-sort` — numbers separated by spaces
+- `running-total` — numbers separated by spaces
+- `running-average` — numbers separated by spaces
+- `running-peak` — numbers separated by spaces
+- `moving-average-3` — numbers separated by spaces
+- `differences` — numbers separated by spaces
+- `percent-growth-series` — numbers separated by spaces
+- `local-peaks` — numbers separated by spaces
+- `positive-sum` — numbers separated by spaces
+- `sign-counts` — numbers separated by spaces
+- `parallel-resistance` — numbers separated by spaces
+- `polynomial-derivative` — numbers separated by spaces
+- `polynomial-integral` — numbers separated by spaces
+- `binary-entropy-bits` — numbers separated by spaces
+- `covariance` — two equal-length series | separated
+- `correlation` — two equal-length series | separated
+- `regression` — two equal-length series | separated
+- `weighted-mean` — two equal-length series | separated
+- `cosine-similarity` — two equal-length series | separated
+- `manhattan-distance` — two equal-length series | separated
+- `root-mean-square-error` — two equal-length series | separated
+- `absolute-percent-error-mean` — two equal-length series | separated
+- `paired-products` — two equal-length series | separated
+- `paired-sums` — two equal-length series | separated
+
+## Writing
+
+- `uppercase` — text
+- `lowercase` — text
+- `title-case` — text
+- `sentence-case` — text
+- `swap-case` — text
+- `reverse-text` — text
+- `reverse-words` — text
+- `word-count` — text
+- `character-count` — text
+- `utf8-bytes` — text
+- `sentence-count` — text
+- `paragraph-count` — text
+- `reading-seconds` — text
+- `speech-seconds` — text
+- `lexical-diversity` — text
+- `word-frequency` — text
+- `letter-frequency` — text
+- `unique-words` — text
+- `repeated-words` — text
+- `longest-word` — text
+- `average-word-length` — text
+- `sentence-split` — text
+- `word-per-line` — text
+- `word-pairs` — text
+- `initials` — text
+- `slug` — text
+- `snake-case` — text
+- `pascal-case` — text
+- `camel-case` — text
+- `constant-case` — text
+- `file-safe-name` — text
+- `normalize-spaces` — text
+- `strip-punctuation` — text
+- `strip-digits` — text
+- `strip-accents` — text
+- `normalize-unicode` — text
+- `straight-quotes` — text
+- `clean-invisible` — text
+- `extract-numbers` — text
+- `extract-links` — text
+- `extract-emails` — text
+- `extract-tags` — text
+- `extract-mentions` — text
+- `strip-links` — text
+- `strip-tags` — text
+- `mask-digits` — text
+- `make-hashtags` — text
+- `palindrome-test` — text
+- `unicode-points` — text
+- `youtube-description-budget` — text
+- `telegram-text-budget` — text
+- `separate-emojis` — text
+
+## Lists
+
+- `count-lines` — one item per line
+- `dedupe-lines` — one item per line
+- `duplicate-lines` — one item per line
+- `singleton-lines` — one item per line
+- `sort-lines` — one item per line
+- `sort-by-length` — one item per line
+- `reverse-lines` — one item per line
+- `trim-lines` — one item per line
+- `remove-empty-lines` — one item per line
+- `number-lines` — one item per line
+- `bullet-list` — one item per line
+- `checklist` — one item per line
+- `markdown-quote` — one item per line
+- `markdown-headings` — one item per line
+- `indent-lines` — one item per line
+- `unindent-lines` — one item per line
+- `remove-list-markers` — one item per line
+- `join-comma` — one item per line
+- `join-paragraph` — one item per line
+- `odd-lines` — one item per line
+- `even-lines` — one item per line
+- `lines-json` — one item per line
+- `line-lengths` — one item per line
+- `double-space-lines` — one item per line
+- `union` — two lists of words separated by |
+- `intersection` — two lists of words separated by |
+- `difference` — two lists of words separated by |
+- `symmetric-difference` — two lists of words separated by |
+- `jaccard-score` — two lists of words separated by |
+- `zip-lists` — two lists of words separated by |
+- `matching-lines` — search term | text
+- `exclude-lines` — search term | text
+- `count-occurrences` — search term | text
+- `prefix-lines` — search term | text
+- `suffix-lines` — search term | text
+- `split-literal` — search term | text
+
+## Units
+
+- `convert-length` — value from to · m / km / cm / mm / inch / ft / yd / mi / nmi
+- `convert-mass` — value from to · kg / g / mg / lb / oz / tonne
+- `convert-area` — value from to · m2 / km2 / ft2 / acre / ha / yd2
+- `convert-volume` — value from to · L / ml / m3 / usgal / ukgal / uscup
+- `convert-duration` — value from to · s / ms / min / h / day / week
+- `convert-speed` — value from to · m/s / km/h / mph / knot
+- `convert-angle` — value from to · deg / rad / turn / grad
+- `convert-pressure` — value from to · Pa / kPa / bar / atm / psi / torr
+- `convert-force` — value from to · N / kN / dyne / lbf / kgf
+- `convert-energy` — value from to · J / kJ / Wh / kWh / cal / kcal / eV
+- `convert-power` — value from to · W / kW / hp / mW
+- `convert-frequency` — value from to · Hz / kHz / MHz / GHz / rpm
+- `convert-storage` — value from to · B / bit / KB / MB / GB / TB / KiB / MiB / GiB
+- `convert-bandwidth` — value from to · bps / kbps / Mbps / Gbps / MB/s / MiB/s
+- `convert-density` — value from to · kg/m3 / g/cm3 / lb/ft3
+- `convert-flow` — value from to · L/min / m3/s / L/s / usgal/min
+- `convert-acceleration` — value from to · m/s2 / g / ft/s2
+- `convert-torque` — value from to · Nm / lb-ft / kgfm
+- `convert-charge` — value from to · C / Ah / mAh
+- `convert-current` — value from to · A / mA / uA / kA
+- `convert-voltage` — value from to · V / kV / mV / uV
+- `convert-resistance` — value from to · ohm / kohm / Mohm
+- `convert-capacitance` — value from to · F / uF / nF / pF
+- `convert-inductance` — value from to · H / mH / uH
+- `convert-magnetic-flux-density` — value from to · T / gauss / mT
+- `convert-illuminance` — value from to · lux / footcandle / phot
+- `convert-typography` — value from to · px / pt / pc / inch / mm
+- `convert-large-numbers` — value from to · unit / thousand / lakh / crore / million / billion
+- `convert-dynamic-viscosity` — value from to · Pa.s / poise / cP
+- `convert-kinematic-viscosity` — value from to · m2/s / stokes / cSt
+- `temperature` — Celsius
+
+## Developer
+
+- `base64-encode` — plain text
+- `hex-encode` — plain text
+- `url-encode` — plain text
+- `html-escape` — plain text
+- `regex-escape` — plain text
+- `json-quote` — plain text
+- `rot13` — plain text
+- `utf8-binary` — plain text
+- `crc32` — plain text
+- `adler32` — plain text
+- `base64-decode` — Base64 UTF-8
+- `hex-decode` — hex byte pairs
+- `binary-decode` — binary bytes
+- `url-decode` — percent encoded
+- `html-unescape` — basic entities
+- `base-convert` — integer sourceBase destinationBase
+- `url-parts` — absolute URL
+- `url-parameters` — absolute URL
+- `strip-tracking` — absolute URL
+- `sort-query` — absolute URL
+- `url-filename` — absolute URL
+- `url-origin` — absolute URL
+- `json-format` — JSON object
+- `json-minify` — JSON object
+- `json-keys` — JSON object
+- `json-values` — JSON object
+- `json-entries` — JSON object
+- `json-sort-keys` — JSON object
+- `json-types` — JSON object
+- `json-query-string` — JSON object
+- `json-lines` — JSON array
+- `json-flatten` — JSON array
+- `json-dedupe` — JSON array
+- `json-reverse` — JSON array
+- `parse-json-lines` — one JSON value per line
+- `tsv-json` — tab-separated table
+- `tsv-csv` — tab-separated table
+- `tsv-transpose` — tab-separated table
+- `tsv-markdown` — tab-separated table
+- `tsv-dimensions` — tab-separated table
+
+## Colour
+
+- `hex-rgb` — hex colour
+- `hex-hsv` — hex colour
+- `hex-hsl` — hex colour
+- `hex-cmyk` — hex colour
+- `luminance` — hex colour
+- `text-colour` — hex colour
+- `invert-colour` — hex colour
+- `grayscale` — hex colour
+- `sepia` — hex colour
+- `web-safe` — hex colour
+- `hue-complement` — hex colour
+- `triad-palette` — hex colour
+- `analogous-palette` — hex colour
+- `split-complement` — hex colour
+- `square-palette` — hex colour
+- `tint-scale` — hex colour
+- `shade-scale` — hex colour
+- `rgb-hex` — red green blue
+- `contrast-ratio` — hex | hex
+- `css-gradient` — hex | hex
+- `colour-blend` — hex | hex
+- `rgb-distance` — hex | hex
+
+## Calendar · UTC
+
+- `weekday` — YYYY-MM-DD
+- `day-of-year` — YYYY-MM-DD
+- `days-left-year` — YYYY-MM-DD
+- `leap-year` — YYYY-MM-DD
+- `month-length` — YYYY-MM-DD
+- `days-left-month` — YYYY-MM-DD
+- `week-range` — YYYY-MM-DD
+- `iso-week` — YYYY-MM-DD
+- `quarter-range` — YYYY-MM-DD
+- `india-fiscal-year` — YYYY-MM-DD
+- `next-weekday` — YYYY-MM-DD
+- `unix-seconds` — YYYY-MM-DD
+- `revision-dates` — YYYY-MM-DD
+- `month-weekends` — YYYY-MM-DD
+- `days-between` — start | end · YYYY-MM-DD
+- `weekdays-inclusive` — start | end · YYYY-MM-DD
+- `weekly-dates` — start | end · YYYY-MM-DD
+- `age-years` — start | end · YYYY-MM-DD
+- `add-days` — YYYY-MM-DD | signed days
+- `unix-date` — epoch seconds
+
+## Workflow
+
+- `srt-draft` — seconds per line | lines
+- `srt-to-vtt` — SRT subtitles
+- `subtitle-transcript` — SRT subtitles
+- `chapter-markers` — seconds | chapter titles
+- `telegram-link` — bot username | start parameter
+- `telegram-commands` — one /command description per line
+- `youtube-timestamp` — video id | seconds
+- `flashcard-import` — one question | answer per line
+- `round-robin` — groups | tasks
+- `study-blocks` — minutes | subjects

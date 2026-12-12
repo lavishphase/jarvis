@@ -12,6 +12,7 @@ import { socialSeoIntent } from './social-seo.mjs'
 import { footageIntent } from './footage-tools.mjs'
 import { systemStatusIntent } from './system-status.mjs'
 import { localDocumentsIntent } from './local-documents.mjs'
+import { toolCommand } from './tool-command.mjs'
 import { personalDeskIntent } from './personal-desk.mjs'
 import { websiteIntent } from './public-web.mjs'
 import { websiteHelpNeeded } from './website-workflow.mjs'
@@ -184,6 +185,13 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     active = turn
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
+    const toolResult = toolCommand(msg.text)
+    if (toolResult !== null) {
+      emit({ type: "text", delta: toolResult })
+      emit({ type: "done", text: toolResult, costUsd: null })
+      if (active === turn) active = null
+      return
+    }
     const question = msg.text.trim().slice(0, 8000)
     const task = workbenchIntent(question)
     const site = websiteIntent(question) ?? (!task && websiteHelpNeeded(question) ? {op:'help'} : null)

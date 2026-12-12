@@ -1,4 +1,12 @@
 # J.A.R.V.I.S.
+## Local toolkit · 502 commands
+
+Windows with Node 22.12+ can open `Start-JARVIS-Tools.cmd` directly. This starts a loopback-only dashboard. No package install, model, API key or microphone is needed. On macOS/Linux run `node scripts/tools.mjs` and open the printed address. Close the terminal to stop it. Favourites belong to the browser origin, so they may reset when the port changes.
+
+In the full HUD use **TOOLS**. Cloud and Ollama chat modes also accept direct commands such as `tools video`, `tool quadratic 1 -5 6`, `hisaab karo study-daily-target 2423 100 115` and `tool convert-length 5 km m`. Enter only the name after `tool` for usage. The bridge handles these before model chat. For private input use the standalone page because speech transcription and the original Claude mode have separate data flows.
+
+Each name counts one callable operation. See [the tool list](docs/TOOLS.md). These utilities are separate from the 500 broader roadmap targets. Examples exercise every entry. Selected formulas have independent answer checks. Calculators assume meaningful inputs and standard textbook conditions, with floating-point results rounded to 13 significant digits. Check units, signs and valid domains yourself. Trig angles are in degrees, inverse circular functions return degrees, linear equations use ax + by = c and dx + ey = f, polynomial coefficients go highest power first. Text limits and media sizes are estimates. Workflow drafts and links do not publish anything.
+
 
 A browser voice assistant with an Iron Man holographic interface. Say
 **"Hey Jarvis"**, he wakes, listens, and does real things through your tools —

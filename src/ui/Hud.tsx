@@ -195,6 +195,7 @@ export function Hud() {
           </div>
         )}
 
+        <a href="/tools.html" target="_blank" rel="noopener" style={{ pointerEvents: "auto", color: "inherit", letterSpacing: "0.16em", fontSize: 12, padding: 8 }}>TOOLS</a>
         <div className="status">
           <span className="dot" />
           <span className="status-text">
