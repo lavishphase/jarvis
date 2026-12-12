@@ -29,6 +29,7 @@ import { createVidIQResearch } from './vidiq-mcp.mjs'
 import { createFootageTools } from './footage-tools.mjs'
 import { createSystemStatus } from './system-status.mjs'
 import { createLocalDocuments } from './local-documents.mjs'
+import { createLearning } from './learning.mjs'
 import { createPersonalDesk } from './personal-desk.mjs'
 import { createTaskWorkbench } from './task-workbench.mjs'
 import { makeOllamaReply } from './local-ollama.mjs'
@@ -1166,6 +1167,7 @@ const RESULT_FAILURES = {
 
 const mediaEditor = createEditQueue()
 const personalDesk = createPersonalDesk()
+const learning = createLearning({localReply: LOCAL_ONLY ? cloudReply : undefined})
 const systemStatus = createSystemStatus()
 const localDocuments = createLocalDocuments({localReply: LOCAL_ONLY ? cloudReply : undefined})
 const footageTools = createFootageTools()
@@ -1221,6 +1223,7 @@ wss.on('connection', (socket, request) => {
       desktop: createDesktopControl({ enabled: desktopEnabled }),
       windowsApps,
       taskWorkbench: managedTask,
+      learning: desktopEnabled ? learning.forConnection(managedTask) : undefined,
       systemStatus: desktopEnabled ? systemStatus : undefined,
       localDocuments: desktopEnabled ? localDocuments : undefined,
       personalDesk: desktopEnabled ? personalDesk : undefined,

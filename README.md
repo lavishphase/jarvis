@@ -1,5 +1,9 @@
 # J.A.R.V.I.S.
 
+## Personal learning
+
+Start `Start-JARVIS-Offline.cmd` or `Start-JARVIS-Desktop.cmd`. Open **LEARN** on the blue screen to teach by typing. Close the panel and initialise for speech. Try “Jarvis, seekho marks matlab exam score” and then “skill marks 40 10 4 1”. The result should be 150. See [Learning by voice and examples](docs/LEARNING.md) for training, testing, corrections and local storage.
+
 ## Blue HUD and multilingual speech
 
 ![JARVIS startup screen](docs/blue-hud.png)

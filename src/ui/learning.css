@@ -1,0 +1,63 @@
+.learn-access {
+  position: fixed;
+  right: 24px;
+  bottom: 19px;
+  z-index: 21;
+  letter-spacing: 0.15em;
+  border: 1px solid #288ed0aa;
+  border-radius: 24px;
+  background: #051a2d;
+  color: #a8e8ff;
+  padding: 12px 17px;
+  font: 12px monospace;
+  cursor: pointer;
+}
+.learn-access:hover {
+  background: #104169;
+}
+.learn-panel {
+  width: min(520px, 94vw);
+}
+.lesson-options {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.learn-panel .lesson-options button {
+  margin: 0;
+  padding: 9px 12px;
+}
+.learn-panel .lesson-options button:first-child {
+  color: #03182b;
+  background: #6edfff;
+}
+.learn-panel textarea,
+.learn-panel pre {
+  color: #dcf6ff;
+  background: #031221;
+  border: 1px solid #285378;
+  border-radius: 9px;
+  padding: 13px;
+  display: block;
+  width: 100%;
+  margin: 8px 0 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font: 14px/1.55 system-ui;
+}
+.learn-panel pre {
+  color: #87eeff;
+  max-height: 28vh;
+  overflow: auto;
+}
+@media (max-width: 470px) {
+  .learn-access {
+    right: 8px;
+    padding: 12px 9px;
+  }
+  .voice-access {
+    max-width: 60vw;
+    overflow: hidden;
+  }
+}

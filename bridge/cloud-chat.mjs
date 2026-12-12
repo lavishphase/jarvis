@@ -12,6 +12,7 @@ import { socialSeoIntent } from './social-seo.mjs'
 import { footageIntent } from './footage-tools.mjs'
 import { systemStatusIntent } from './system-status.mjs'
 import { localDocumentsIntent } from './local-documents.mjs'
+import { learningIntent } from './learning.mjs'
 import { toolCommand } from './tool-command.mjs'
 import { personalDeskIntent } from './personal-desk.mjs'
 import { websiteIntent } from './public-web.mjs'
@@ -167,7 +168,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments, systemStatus } = {}) {
+export function attachCloudChat(socket, { reply, learning, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments, systemStatus } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -179,12 +180,35 @@ export function attachCloudChat(socket, { reply, allowApps = false, launch = lau
     let msg
     try { msg = JSON.parse(raw.toString()) } catch { return }
     if (msg?.type === 'interrupt') { stop(); return }
-    if (msg?.type !== 'ask' || typeof msg.text !== 'string' || !msg.text.trim()) return
+    if ((msg?.type !== 'ask' && msg?.type !== 'lesson') || typeof msg.text !== 'string' || !msg.text.trim()) return
     stop()
     const turn = new AbortController()
     active = turn
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
+    if (learning || learningIntent(msg.text) || msg.type === "lesson") {
+      try {
+        const result = learning ? await learning(msg.text,turn.signal)
+          : {answer:'Open Start-JARVIS-Desktop.cmd or Start-JARVIS-Offline.cmd to teach personal skills.'}
+        if (turn.signal.aborted || active !== turn) return
+        if (!result && msg.type === 'lesson') {
+          emit({type:'done',text:'Use a learning command. Try skills help.',costUsd:null})
+          active = undefined
+          return
+        }
+        if (result) {
+          if (result.panel) emit({type:'panel',panel:result.panel})
+          emit({type:'text',delta:result.answer})
+          emit({type:'done',text:result.answer,costUsd:null})
+          active = undefined
+          return
+        }
+      } catch {
+        emit({type:'error',message:'Learning unavailable. No model fallback was used.'})
+        if (active === turn) active = undefined
+        return
+      }
+    }
     const toolResult = toolCommand(msg.text)
     if (toolResult !== null) {
       emit({ type: "text", delta: toolResult })

@@ -1,3 +1,4 @@
+import { LearningPanel } from './ui/LearningPanel'
 import { VoicePanel } from './ui/VoicePanel'
 import { speechProfile, voiceAction, saveSpeech, hindiShortcut } from './lib/speechProfile'
 import { useEffect, useRef } from 'react'
@@ -598,7 +599,7 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       if(document.querySelector('.voice-panel[open]'))return
       const tag = (e.target as HTMLElement)?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement)?.closest('.voice-access')) return
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement)?.closest('.voice-access, .learn-access')) return
 
       // V auditions the next matching voice installed on this machine. Which
       // ones exist varies per Mac, so hearing them beats trusting a ranking.
@@ -720,6 +721,7 @@ export default function App() {
       <Scene />
       <Hud />
       <VoicePanel />
+      <LearningPanel />
       <Boot />
       <Diagnostics />
       <Ignition onStart={() => void powerOn()} />
