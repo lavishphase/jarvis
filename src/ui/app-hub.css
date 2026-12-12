@@ -1,0 +1,257 @@
+.apps-access {
+  position: fixed;
+  left: 24px;
+  bottom: 19px;
+  z-index: 21;
+  background: #051a2d;
+  color: #a8e8ff;
+  border: 1px solid #288ed0aa;
+  padding: 12px 17px;
+  border-radius: 24px;
+  cursor: pointer;
+  font: 12px monospace;
+}
+.apps-access:disabled {
+  opacity: 0.38;
+}
+.hub.hub-full,
+.hub.voice-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow: hidden;
+  color: #e3f5ff;
+  background: radial-gradient(ellipse at 88% 0, #0a3454, transparent 63%), #04101e;
+  font: 14px/1.5 system-ui;
+  padding: 26px;
+}
+.hub.hub-full {
+  height: 100dvh;
+  width: 100%;
+  padding: 3vh max(4vw, calc((100vw - 1320px) / 2));
+}
+.hub.voice-panel {
+  width: min(1160px, 95vw);
+  height: 90dvh;
+  border: 1px solid #1c70a5;
+}
+dialog.hub:not([open]) {
+  display: none;
+}
+.hub .hub-header,
+.hub .hub-row,
+.hub .hub-actions,
+.hub nav,
+.hub .hub-feedback,
+.hub .hub-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hub h1,
+.hub h2,
+.hub h3 {
+  margin: 0;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.hub h1 {
+  font-size: clamp(22px, 3vw, 36px);
+}
+.hub h3 {
+  font-size: 19px;
+}
+.hub small {
+  font: 11px/1.5 monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #74dffe;
+}
+.hub nav,
+.hub .hub-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.hub button,
+.hub a,
+.hub select,
+.hub input,
+.hub textarea {
+  background: #081f33;
+  color: #d3efff;
+  font: 14px system-ui;
+  border: 1px solid #235277;
+  border-radius: 9px;
+  padding: 10px 14px;
+  text-decoration: none;
+  cursor: pointer;
+  margin: 0;
+}
+.hub input,
+.hub textarea,
+.hub select {
+  width: 100%;
+  margin: 6px 0;
+  min-width: 0;
+}
+.hub input,
+.hub textarea {
+  cursor: text;
+}
+.hub textarea {
+  resize: vertical;
+  font: 13px/1.6 monospace;
+}
+.hub button:hover,
+.hub a:hover,
+.apps-access:hover {
+  background: #125179;
+}
+.hub nav button[aria-pressed='true'],
+.hub button.primary {
+  color: #021725;
+  background: #69dffc;
+  border-color: #69dffc;
+  font-weight: 600;
+}
+.hub button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.hub .hub-star {
+  border: none;
+  font-size: 22px;
+  padding: 0 4px;
+  background: none;
+  color: #70dbff;
+}
+.hub .hub-star[aria-pressed='true'] {
+  color: #ffe28d;
+}
+.hub .hub-body {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 6px;
+  scrollbar-color: #185783 transparent;
+}
+.hub .hub-directory,
+.hub .hub-columns,
+.hub .hub-stats {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.hub .hub-directory {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+}
+.hub .hub-directory article,
+.hub section,
+.hub .hub-stats div {
+  border: 1px solid #1b415d;
+  border-radius: 15px;
+  padding: 18px;
+  background: #091a2bef;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hub article {
+  display: flex;
+  flex-direction: column;
+}
+.hub p,
+.hub .hub-note {
+  color: #a6c5db;
+  font-size: 14px;
+  margin: 7px 0 16px;
+}
+.hub .hub-actions {
+  margin-top: auto;
+  padding-top: 9px;
+}
+.hub .hub-actions small {
+  letter-spacing: 0.02em;
+  font-size: 10px;
+  color: #89a8bf;
+}
+.hub details {
+  margin: 0 0 10px;
+}
+.hub summary {
+  cursor: pointer;
+  color: #5cdcff;
+}
+.hub .hub-filter input {
+  flex: 1;
+}
+.hub .hub-filter select {
+  width: min(40%, 260px);
+}
+.hub .hub-feedback {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 15px;
+  color: #a3f7ec;
+  background: #0a3343;
+  border: 1px solid #258f9a;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.hub .hub-row span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.hub .hub-row input {
+  width: 38%;
+}
+.hub .hub-stats {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  margin: 14px auto;
+}
+.hub .hub-stats div {
+  background: #0b263d;
+}
+.hub strong {
+  display: block;
+  color: #88efff;
+  font-size: 22px;
+}
+.hub .hub-columns label {
+  display: block;
+  margin: 9px 0;
+}
+.hub label.hub-row {
+  display: flex;
+}
+.hub .hub-columns .hub-row {
+  padding: 6px 0;
+  border-bottom: 1px solid #20425b;
+}
+@media (max-width: 550px) {
+  .apps-access {
+    left: 8px;
+    padding: 12px 9px;
+  }
+  .hub.voice-panel,
+  .hub.hub-full {
+    padding: 14px;
+    gap: 9px;
+  }
+  .hub nav button,
+  .hub .hub-actions button,
+  .hub a {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .hub .hub-filter {
+    flex-wrap: wrap;
+  }
+  .hub .hub-filter input {
+    flex-basis: 100%;
+  }
+  .hub .hub-filter select {
+    width: 62%;
+  }
+}

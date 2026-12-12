@@ -1,3 +1,4 @@
+import { reportKeys, serviceIntent } from '../shared/services.mjs'
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { win32 } from 'node:path'
@@ -41,7 +42,7 @@ export function loadCloudKeys(path = '.env.local', env = process.env) {
   if (env.JARVIS_YOUTUBE_ACCESS_TOKEN === undefined && typeof values.JARVIS_YOUTUBE_ACCESS_TOKEN === 'string') {
     env.JARVIS_YOUTUBE_ACCESS_TOKEN = values.JARVIS_YOUTUBE_ACCESS_TOKEN
   }
-  for (const key of ['JARVIS_INSTAGRAM_PAGE_TOKEN','JARVIS_INSTAGRAM_API_VERSION','JARVIS_INSTAGRAM_TIMEZONE','VIDIQ_API_KEY','JARVIS_OLLAMA_MODEL']) {
+  for (const key of [...reportKeys,'JARVIS_INSTAGRAM_PAGE_TOKEN','JARVIS_INSTAGRAM_API_VERSION','JARVIS_INSTAGRAM_TIMEZONE','VIDIQ_API_KEY','JARVIS_OLLAMA_MODEL']) {
     if (env[key] === undefined && typeof values[key] === 'string') env[key] = values[key]
   }
 }
@@ -168,7 +169,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, learning, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments, systemStatus } = {}) {
+export function attachCloudChat(socket, { reply, services, servicesOnly=false, learning, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments, systemStatus } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -180,12 +181,27 @@ export function attachCloudChat(socket, { reply, learning, allowApps = false, la
     let msg
     try { msg = JSON.parse(raw.toString()) } catch { return }
     if (msg?.type === 'interrupt') { stop(); return }
-    if ((msg?.type !== 'ask' && msg?.type !== 'lesson') || typeof msg.text !== 'string' || !msg.text.trim()) return
+    if (servicesOnly && msg?.type !== 'service') return
+    if ((msg?.type !== 'ask' && msg?.type !== 'lesson' && msg?.type !== 'service') || typeof msg.text !== 'string' || !msg.text.trim()) return
     stop()
     const turn = new AbortController()
     active = turn
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
+    const service = msg.type === 'lesson' ? null : serviceIntent(msg.text)
+    if (service || msg.type === 'service') {
+      try {
+        const result = service && services && msg.text.length <= 280
+          ? await services(service,turn.signal)
+          : { answer: 'Use APPS in Desktop mode with a listed service name.' }
+        if(result.panel)emit({type:'panel',panel:result.panel})
+        emit({type:'text',delta:result.answer})
+        emit({type:'done',text:result.answer,costUsd:null})
+      } catch {
+        emit({type:'error',message:'Service request unavailable.'})
+      } finally { if(active===turn)active=undefined }
+      return
+    }
     if (learning || learningIntent(msg.text) || msg.type === "lesson") {
       try {
         const result = learning ? await learning(msg.text,turn.signal)

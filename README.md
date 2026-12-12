@@ -1,5 +1,9 @@
 # J.A.R.V.I.S.
 
+## Growth and business apps
+
+Run `Start-JARVIS-Apps.cmd` for a standalone dashboard or open **APPS** in Desktop mode. Browse 166 entries, use six CSV analysis modes, estimate COD returns and build campaign links. See [Apps and optional report setup](docs/APPS.md) for the 23 read-only report adapters.
+
 ## Personal learning
 
 Start `Start-JARVIS-Offline.cmd` or `Start-JARVIS-Desktop.cmd`. Open **LEARN** on the blue screen to teach by typing. Close the panel and initialise for speech. Try “Jarvis, seekho marks matlab exam score” and then “skill marks 40 10 4 1”. The result should be 150. See [Learning by voice and examples](docs/LEARNING.md) for training, testing, corrections and local storage.

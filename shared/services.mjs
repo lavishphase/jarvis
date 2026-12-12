@@ -1,0 +1,317 @@
+// Public destinations only. Report credentials stay in the Node bridge.
+const groups = {
+  'SEO & websites': [
+    [
+      'Google Search Console',
+      'search.google.com/search-console',
+      'Organic search clicks, impressions and rankings',
+      'search console|gsc',
+    ],
+    [
+      'Google Analytics',
+      'analytics.google.com',
+      'Traffic, active users and sessions',
+      'ga4|analytics|google analytics 4',
+    ],
+    ['Google Trends', 'trends.google.com', 'Topic demand and regional trends', 'trends'],
+    [
+      'Google Keyword Planner',
+      'ads.google.com/home/tools/keyword-planner/',
+      'Search keyword forecasts',
+      'keyword planner',
+    ],
+    ['Ahrefs', 'ahrefs.com', 'Backlink and competitor research'],
+    ['Semrush', 'www.semrush.com', 'Keyword and competitor research', 'sem rush'],
+    ['Ubersuggest', 'neilpatel.com/ubersuggest/', 'Search and content ideas'],
+    ['Similarweb', 'www.similarweb.com', 'Estimated competitor traffic', 'similar web'],
+    ['Moz', 'moz.com', 'Domain and backlink research'],
+    ['Screaming Frog', 'www.screamingfrog.co.uk/seo-spider/', 'Technical SEO crawler'],
+    ['AnswerThePublic', 'answerthepublic.com', 'Questions people search for', 'answer the public'],
+    ['PageSpeed Insights', 'pagespeed.web.dev', 'Web performance checks', 'page speed insights|pagespeed'],
+    ['Microsoft Clarity', 'clarity.microsoft.com', 'Heatmaps and session recordings', 'clarity'],
+    ['Rank Math', 'rankmath.com', 'WordPress SEO'],
+    ['Surfer SEO', 'surferseo.com', 'Content optimisation'],
+  ],
+  YouTube: [
+    ['vidIQ', 'vidiq.com', 'Keywords and video research', 'vid iq'],
+    ['TubeBuddy', 'www.tubebuddy.com', 'Video and thumbnail optimisation', 'tube buddy'],
+    [
+      'YouTube Studio',
+      'studio.youtube.com',
+      'Channel and video performance',
+      'youtube|yt studio|youtube analytics|yt|यूट्यूब',
+    ],
+    ['Social Blade', 'socialblade.com', 'Public channel trends'],
+    ['Viewstats', 'www.viewstats.com', 'Video and channel comparisons', 'view stats'],
+    ['1of10', '1of10.com', 'Outlier video ideas', 'one of ten'],
+    ['NoxInfluencer', 'www.noxinfluencer.com', 'Influencer research'],
+    ['YouTube Trends', 'trends.google.com/trends/explore', 'Compare topics using YouTube Search'],
+    ['Morningfame', 'morningfa.me', 'Channel strategy'],
+    ['Keyword Tool', 'keywordtool.io/youtube', 'YouTube keywords'],
+    ['Google Ads', 'ads.google.com', 'Advertising campaigns'],
+    ['YouTube Create', 'www.youtube.com/create/', 'Mobile editing information'],
+  ],
+  'Social media': [
+    [
+      'Meta Business Suite',
+      'business.facebook.com',
+      'Facebook and Instagram management',
+      'facebook|meta|business suite',
+    ],
+    [
+      'Instagram Insights',
+      'www.instagram.com/',
+      'Professional account analytics inside Instagram',
+      'instagram|insta|इंस्टाग्राम',
+    ],
+    ['Metricool', 'metricool.com', 'Scheduling and social analytics'],
+    ['Buffer', 'buffer.com', 'Plan and schedule content'],
+    ['Hootsuite', 'www.hootsuite.com', 'Manage multiple accounts'],
+    ['Later', 'later.com', 'Visual content planning'],
+    ['Sprout Social', 'sproutsocial.com', 'Social reporting'],
+    ['SocialPilot', 'www.socialpilot.co', 'Social scheduling', 'social pilot'],
+    ['ManyChat', 'manychat.com', 'Comment and message workflows', 'many chat'],
+    ['Publer', 'publer.com', 'Content scheduling'],
+    ['Socialinsider', 'www.socialinsider.io', 'Competitor benchmarking'],
+    ['Iconosquare', 'www.iconosquare.com', 'Instagram performance'],
+    ['Brand24', 'brand24.com', 'Brand monitoring'],
+    ['Mention', 'mention.com', 'Social listening'],
+    ['Predis AI', 'predis.ai', 'Draft social content'],
+    ['Flick', 'www.flick.social', 'Hashtags and strategy'],
+    ['HypeAuditor', 'hypeauditor.com', 'Influencer audience research'],
+    ['Phyllo', 'www.getphyllo.com', 'Creator data connections'],
+  ],
+  Telegram: [
+    ['TGStat', 'tgstat.com', 'Channel reach and engagement', 'tg stat'],
+    ['Telemetr', 'telemetr.io', 'Channel analytics'],
+    ['Combot', 'combot.org', 'Group analytics and moderation'],
+    ['Controller Bot', 't.me/ControllerBot', 'Scheduled Telegram posts'],
+    ['BotFather', 't.me/BotFather', 'Telegram bot setup', 'bot father'],
+    ['Telegram Ads', 'ads.telegram.org', 'Manage Telegram campaigns'],
+    ['Telega.io', 'telega.io', 'Channel promotion marketplace', 'telega'],
+    [
+      'Telegram Bot API',
+      'core.telegram.org/bots/api',
+      'Bot documentation and chat membership',
+      'telegram|telegram bot|टेलीग्राम',
+    ],
+  ],
+  'Product research': [
+    ['Minea', 'www.minea.com', 'Product and ad research'],
+    ['Dropship.io', 'www.dropship.io', 'Ecommerce product discovery', 'dropship'],
+    ['Sell The Trend', 'www.sellthetrend.com', 'Trending products'],
+    ['Ecomhunt', 'ecomhunt.com', 'Product ideas'],
+    ['Niche Scraper', 'nichescraper.com', 'Niche discovery'],
+    ['Pipiads', 'www.pipiads.com', 'Ad creative research'],
+    ['AdSpy', 'adspy.com', 'Competitor ad research'],
+    ['BigSpy', 'bigspy.com', 'Ad creative research'],
+    ['Koala Inspector', 'koala-apps.io', 'Store research'],
+    [
+      'Meta Ads Library',
+      'www.facebook.com/ads/library/',
+      'Search public ad creatives',
+      'facebook ads library|meta ad library',
+    ],
+    ['Google Ads Transparency', 'adstransparency.google.com', 'Advertiser and campaign research'],
+    ['Exploding Topics', 'explodingtopics.com', 'Emerging topics'],
+    ['Pinterest Trends', 'trends.pinterest.com', 'Visual product trends'],
+    ['Amazon Best Sellers', 'www.amazon.in/gp/bestsellers/', 'India category rankings', 'amazon bestsellers'],
+  ],
+  Suppliers: [
+    ['Qikink', 'qikink.com', 'India print on demand'],
+    ['Printrove', 'printrove.com', 'Custom merchandise and fulfilment'],
+    ['Baapstore', 'baapstore.com', 'Indian dropshipping catalogue'],
+    ['IndiaMART', 'www.indiamart.com', 'Wholesale product sourcing', 'india mart'],
+    ['TradeIndia', 'www.tradeindia.com', 'Manufacturer discovery', 'trade india'],
+    ['CJdropshipping', 'cjdropshipping.com', 'International sourcing', 'cj dropshipping'],
+    ['DSers', 'www.dsers.com', 'Supplier order management'],
+    ['Zendrop', 'www.zendrop.com', 'International fulfilment'],
+    ['Spocket', 'www.spocket.co', 'Supplier marketplace'],
+    ['AutoDS', 'www.autods.com', 'Dropshipping operations'],
+    ['Alibaba', 'www.alibaba.com', 'Wholesale supplier search'],
+    ['Printify', 'printify.com', 'Print on demand'],
+    ['Printful', 'www.printful.com', 'Custom products'],
+    ['Gelato', 'www.gelato.com', 'Global print fulfilment'],
+    ['Syncee', 'syncee.com', 'Supplier discovery'],
+  ],
+  'Stores & hosting': [
+    ['Shopify', 'www.shopify.com/in', 'Ecommerce store operations', 'शॉपिफाई'],
+    ['WooCommerce', 'woocommerce.com', 'WordPress store', 'woo commerce'],
+    ['WordPress', 'wordpress.org', 'Website publishing'],
+    ['Wix', 'www.wix.com', 'Website builder'],
+    ['Dukaan', 'mydukaan.io', 'Online store builder'],
+    ['Framer', 'www.framer.com', 'Website design'],
+    ['Webflow', 'webflow.com', 'Visual site builder'],
+    ['Ecwid', 'www.ecwid.com', 'Storefront integrations'],
+    ['BigCommerce', 'www.bigcommerce.com', 'Ecommerce platform'],
+    ['Odoo', 'www.odoo.com', 'Business software'],
+    ['Cloudflare', 'dash.cloudflare.com', 'Domains and infrastructure'],
+    ['Vercel', 'vercel.com', 'Frontend deployment'],
+    ['Netlify', 'www.netlify.com', 'Website hosting'],
+    ['GitHub', 'github.com', 'Code and repository management', 'git hub'],
+  ],
+  'Payments & shipping': [
+    ['Razorpay', 'razorpay.com', 'Payments and settlement dashboard'],
+    ['Cashfree', 'www.cashfree.com', 'Payment gateway'],
+    ['PayU', 'payu.in', 'Payment collection'],
+    ['PhonePe Business', 'business.phonepe.com', 'Merchant payments', 'phone pe business'],
+    ['Instamojo', 'www.instamojo.com', 'Payment links'],
+    ['Shiprocket', 'www.shiprocket.in', 'Courier rates, COD and returns', 'ship rocket'],
+    ['Delhivery', 'www.delhivery.com', 'Parcel tracking and logistics'],
+    ['NimbusPost', 'nimbuspost.com', 'Courier aggregation'],
+    ['Shipway', 'shipway.com', 'Shipping automation'],
+    ['Pickrr', 'www.pickrr.com', 'Logistics reference'],
+  ],
+  'Business & finance': [
+    ['Zoho Books', 'www.zoho.com/in/books/', 'Accounting and invoices'],
+    ['Zoho CRM', 'www.zoho.com/crm/', 'Lead management'],
+    ['HubSpot', 'www.hubspot.com', 'CRM and sales pipeline', 'hub spot'],
+    ['Tally', 'tallysolutions.com', 'Accounting and inventory'],
+    ['Vyapar', 'vyaparapp.in', 'Billing and bookkeeping'],
+    ['Notion', 'www.notion.com', 'Planning and documents'],
+    ['Trello', 'trello.com', 'Task boards'],
+    ['ClickUp', 'clickup.com', 'Work management'],
+    ['Asana', 'asana.com', 'Project management'],
+    ['Airtable', 'airtable.com', 'Tabular business data'],
+    ['Google Sheets', 'sheets.google.com', 'Spreadsheet reports', 'sheets'],
+    ['Looker Studio', 'lookerstudio.google.com', 'Reporting dashboards'],
+    ['Power BI', 'www.microsoft.com/power-platform/products/power-bi', 'Business intelligence'],
+    ['Google Business Profile', 'business.google.com', 'Local business visibility'],
+  ],
+  'Creative studio': [
+    ['Canva', 'www.canva.com', 'Design and thumbnails'],
+    [
+      'DaVinci Resolve',
+      'www.blackmagicdesign.com/products/davinciresolve',
+      'Video editing and colour',
+      'davinci',
+    ],
+    ['Adobe Premiere Pro', 'www.adobe.com/products/premiere.html', 'Video editing', 'premiere pro'],
+    ['After Effects', 'www.adobe.com/products/aftereffects.html', 'Motion graphics'],
+    ['Blender', 'www.blender.org', '3D modelling and animation'],
+    ['FFmpeg', 'ffmpeg.org', 'Media conversion and automation'],
+    ['Runway', 'runwayml.com', 'Generative video'],
+    ['Kling AI', 'klingai.com', 'Video generation'],
+    ['Pika', 'pika.art', 'Animation generation'],
+    ['InVideo', 'invideo.io', 'Script to video'],
+    ['OpusClip', 'www.opus.pro', 'Short clip selection'],
+    ['Descript', 'www.descript.com', 'Transcript editing'],
+    ['VEED', 'www.veed.io', 'Subtitles and editing'],
+    ['ElevenLabs', 'elevenlabs.io', 'Speech synthesis', 'eleven labs'],
+    ['Ideogram', 'ideogram.ai', 'AI graphic design'],
+    ['Leonardo AI', 'leonardo.ai', 'Image generation'],
+    ['Photopea', 'www.photopea.com', 'Photo editor'],
+    ['Pexels', 'www.pexels.com', 'Stock media'],
+    ['Pixabay', 'pixabay.com', 'Stock images and clips'],
+    ['Unsplash', 'unsplash.com', 'Photography'],
+  ],
+  'Automation & AI': [
+    ['n8n', 'n8n.io', 'Workflow builder', 'n eight n'],
+    ['Make', 'www.make.com', 'App automation', 'make.com'],
+    ['Zapier', 'zapier.com', 'Automation workflows'],
+    ['Pabbly Connect', 'www.pabbly.com/connect/', 'App connections'],
+    ['Activepieces', 'www.activepieces.com', 'Workflow automation'],
+    ['Power Automate', 'www.microsoft.com/power-platform/products/power-automate', 'Desktop workflows'],
+    ['Playwright', 'playwright.dev', 'Browser testing'],
+    ['Selenium', 'www.selenium.dev', 'Browser automation'],
+    ['Ollama', 'ollama.com', 'Local model management'],
+    ['Hugging Face', 'huggingface.co', 'Models and datasets', 'huggingface'],
+    ['OpenRouter', 'openrouter.ai', 'Model catalogue'],
+    ['Google AI Studio', 'aistudio.google.com', 'Gemini development', 'ai studio'],
+    ['Groq', 'groq.com', 'Model inference'],
+    ['Supabase', 'supabase.com', 'Application database'],
+    ['Firebase', 'firebase.google.com', 'Application backend'],
+    ['Docker', 'www.docker.com', 'Application containers'],
+  ],
+  'Email & support': [
+    ['Mailchimp', 'mailchimp.com', 'Email campaigns'],
+    ['Brevo', 'www.brevo.com', 'Email marketing'],
+    ['Klaviyo', 'www.klaviyo.com', 'Ecommerce campaigns'],
+    ['MailerLite', 'www.mailerlite.com', 'Newsletter management'],
+    ['Omnisend', 'www.omnisend.com', 'Email and SMS campaigns'],
+    ['WhatsApp Business', 'business.whatsapp.com', 'Customer messaging', 'whatsapp|whats app business'],
+    ['Tidio', 'www.tidio.com', 'Store support chat'],
+    ['Freshdesk', 'www.freshworks.com/freshdesk/', 'Support tickets'],
+    ['Zendesk', 'www.zendesk.com', 'Customer support'],
+    ['Intercom', 'www.intercom.com', 'Customer messaging'],
+  ],
+}
+export const services = Object.entries(groups).flatMap(([group, rows]) =>
+  rows.map(([name, host, description, aliases = '']) => ({
+    group,
+    name,
+    description,
+    url: new URL('https://' + host).href,
+    aliases: aliases ? aliases.split('|') : [],
+  })),
+)
+export const normalizeService = (s) => s.toLowerCase().replace(/[.\s_-]+/g, '')
+const index = new Map(services.flatMap((s) => [s.name, ...s.aliases].map((k) => [normalizeService(k), s])))
+export const findService = (name) => index.get(normalizeService(name))
+export function searchServices(query) {
+  const words = query.toLowerCase().trim().split(/\s+/)
+  return services.filter((s) =>
+    words.every((w) => [s.name, s.description, s.group, ...s.aliases].join(' ').toLowerCase().includes(w)),
+  )
+}
+
+// These are configuration names, never credential values.
+export const reportInfo = new Map([
+  [
+    'YouTube Studio',
+    ['28 days · views, watch minutes and subscriber changes', 'JARVIS_YOUTUBE_ACCESS_TOKEN'],
+  ],
+  ['Google Analytics', ['28 days · active users, sessions and views', 'JARVIS_GA_TOKEN GA_PROPERTY_ID']],
+  [
+    'Google Search Console',
+    ['28 days · search clicks, impressions, CTR and position', 'JARVIS_GSC_TOKEN GSC_SITE'],
+  ],
+  [
+    'Instagram Insights',
+    ['Linked professional account · followers and media', 'JARVIS_INSTAGRAM_PAGE_TOKEN'],
+  ],
+  ['Meta Business Suite', ['Facebook Page · followers and likes', 'JARVIS_INSTAGRAM_PAGE_TOKEN']],
+  ['Telegram Bot API', ['Channel or group member count', 'JARVIS_TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID']],
+  ['Printful', ['Synced store product count', 'JARVIS_PRINTFUL_TOKEN']],
+  ['Printify', ['Connected shop count', 'JARVIS_PRINTIFY_TOKEN']],
+  [
+    'Razorpay',
+    ['Payment status counts · first 25 returned', 'JARVIS_RAZORPAY_KEY_ID JARVIS_RAZORPAY_KEY_SECRET'],
+  ],
+  ['Shiprocket', ['Orders and RTO statuses on first page', 'JARVIS_SHIPROCKET_TOKEN']],
+  ['Shopify', ['Accessible order and product counts', 'JARVIS_SHOPIFY_TOKEN SHOPIFY_SHOP']],
+  [
+    'GitHub',
+    ['Public repository · stars, forks and open issues including pull requests', 'GITHUB_PUBLIC_REPO'],
+  ],
+  ['Google Sheets', ['Workbook tab count · no cells read', 'JARVIS_SHEETS_TOKEN SHEETS_FILE_ID']],
+  ['Cloudflare', ['Visible zones', 'JARVIS_CLOUDFLARE_TOKEN']],
+  ['Vercel', ['Projects returned on first page, up to 20', 'JARVIS_VERCEL_TOKEN']],
+  ['Netlify', ['Sites returned on first page, up to 20', 'JARVIS_NETLIFY_TOKEN']],
+  ['HubSpot', ['Searchable CRM contacts', 'JARVIS_HUBSPOT_TOKEN']],
+  ['Airtable', ['Visible bases on first page', 'JARVIS_AIRTABLE_TOKEN']],
+  ['Asana', ['Accessible workspaces on first page', 'JARVIS_ASANA_TOKEN']],
+  ['Brevo', ['Contact count', 'JARVIS_BREVO_KEY']],
+  ['MailerLite', ['Active subscribers', 'JARVIS_MAILERLITE_TOKEN']],
+  ['OpenRouter', ['Public model catalogue size', '']],
+  ['Ollama', ['Local model count and total listed bytes', '']],
+])
+export const reportKeys = [
+  ...new Set([...reportInfo.values()].flatMap(([, k]) => k.split(' ').filter(Boolean))),
+]
+export function serviceIntent(text) {
+  const q = text
+    .trim()
+    .replace(/^(?:hey\s+)?jarvis[, ]+/i, '')
+    .replace(/[!?।.]+$/, '')
+  const cmd = /^(?:service|services|app hub)(?:\s+(open|report|setup|find|list))?(?:\s+(.+))?$/i.exec(q)
+  if (cmd) return { op: cmd[1]?.toLowerCase() ?? 'find', name: cmd[2] ?? '' }
+  const report =
+    /^(?:growth report|analyse service|analyze service)\s+(.+)$/i.exec(q) ??
+    /^(.+?)\s+(?:ki |ka )?report (?:dikhao|banao)$/i.exec(q)
+  if (report && findService(report[1])) return { op: 'report', name: report[1] }
+  const open =
+    /^open (?:website|site) (.+)$/i.exec(q) ?? /^(.+?) (?:ki )?(?:website|site) (?:kholo|khol do)$/i.exec(q)
+  if (open && findService(open[1])) return { op: 'open', name: open[1] }
+  return null
+}

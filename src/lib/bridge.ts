@@ -321,7 +321,7 @@ let pending: { finish: (fallback?: string) => void } | null = null
 export async function ask(
   prompt: string,
   handlers: AskHandlers,
-  lessonOnly = false,
+  lessonOnly: boolean | 'service' = false,
 ): Promise<{ text: string; tools: string[] }> {
   /**
    * A new question supersedes the one in flight.
@@ -473,7 +473,7 @@ export async function ask(
     arm()
 
     try {
-      ws.send(JSON.stringify({ type: lessonOnly ? 'lesson' : 'ask', text: prompt, id }))
+      ws.send(JSON.stringify({ type: lessonOnly === 'service' ? 'service' : lessonOnly ? 'lesson' : 'ask', text: prompt, id }))
     } catch (err) {
       // The socket can go into CLOSING between connect() resolving and here.
       fail(err instanceof Error ? err : new Error(String(err)))

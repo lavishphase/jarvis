@@ -1,3 +1,4 @@
+import {createServices} from './service-reports.mjs'
 /**
  * JARVIS local bridge.
  *
@@ -1125,7 +1126,7 @@ if (!LOOPBACK) {
 console.log(
   `[jarvis] speech ${elevenKey() ? 'via ElevenLabs (key from MCP config)' : 'using browser fallback voice'}`,
 )
-console.log(LOCAL_ONLY ? '[jarvis] AI: local Ollama only; no cloud fallback' : CLOUD ? '[jarvis] AI: Gemini first, Groq fallback; no Claude login' : `[jarvis] model ${MODEL} · effort ${EFFORT}`)
+console.log(process.argv.includes('--services') ? '[jarvis] Apps only · read-only reports, no AI chat' : LOCAL_ONLY ? '[jarvis] AI: local Ollama only; no cloud fallback' : CLOUD ? '[jarvis] AI: Gemini first, Groq fallback; no Claude login' : `[jarvis] model ${MODEL} · effort ${EFFORT}`)
 console.log(
   `[jarvis] MCP servers from config: ${Object.keys(MCP_SERVERS).join(', ') || 'none'}` +
     (ACCOUNT_CONNECTORS ? ' · account connectors ON' : ' · account connectors off'),
@@ -1190,10 +1191,16 @@ wss.on('connection', (socket, request) => {
     // Only direct user phrases can launch allowlisted local apps. Never give
     // providers a shell, an MCP server, or access to local files.
     const localFace = /^http:\/\/(localhost|127\.0\.0\.1):5173$/.test(request.headers.origin ?? '')
-    const desktopEnabled = process.argv.includes('--desktop-control') && desktopAuthorized({
+    const authorizedFace = desktopAuthorized({
       protocol: socket.protocol, token: process.env.JARVIS_DESKTOP_TOKEN,
       origin: request.headers.origin, loopback: LOOPBACK,
     })
+    if(process.argv.includes('--services')){
+      if(!authorizedFace){socket.close(1008);return}
+      attachCloudChat(socket,{servicesOnly:true,services:createServices({offline:LOCAL_ONLY})})
+      return
+    }
+    const desktopEnabled=process.argv.includes('--desktop-control') && authorizedFace
     if (desktopEnabled) {
       const showPanel = (panel) => {
         if (socket.readyState === socket.OPEN) socket.send(JSON.stringify({ type: 'panel', panel }))
@@ -1223,6 +1230,7 @@ wss.on('connection', (socket, request) => {
       desktop: createDesktopControl({ enabled: desktopEnabled }),
       windowsApps,
       taskWorkbench: managedTask,
+      services: desktopEnabled ? createServices({offline:LOCAL_ONLY,openWebsite:website.openWebsite}) : undefined,
       learning: desktopEnabled ? learning.forConnection(managedTask) : undefined,
       systemStatus: desktopEnabled ? systemStatus : undefined,
       localDocuments: desktopEnabled ? localDocuments : undefined,
