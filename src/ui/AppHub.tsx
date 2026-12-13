@@ -8,7 +8,7 @@ import './app-hub.css'
 const groups = [...new Set<string>(services.map((s: { group: string }) => s.group))]
 const offline = import.meta.env.VITE_JARVIS_OFFLINE === '1'
 const enabled = Boolean(import.meta.env.VITE_JARVIS_DESKTOP_TOKEN)
-const tabs = ['Directory', 'CSV reports', 'COD calculator', 'Campaign links']
+const tabs = ['Directory', 'CSV reports', 'COD calculator', 'Campaign links', 'Studio']
 function download(name: string, text: string) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
@@ -387,6 +387,69 @@ function Directory() {
     </>
   )
 }
+function Studio() {
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+  async function run(command: string) {
+    setBusy(true)
+    setStatus('Working locally… Keep JARVIS open until the export finishes.')
+    try {
+      const r = await ask(command, { onText: () => {}, onTool: () => {} }, 'service')
+      setStatus(r.text)
+    } catch (e) {
+      setStatus(e instanceof Error ? e.message : 'Studio unavailable')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const actions = [
+    ['studio setup', 'Create folders'],
+    ['studio demo', 'Try sample'],
+    ['final video', 'Export MP4 + drafts'],
+    ['store pack', 'Store drafts only'],
+  ]
+  return (
+    <div className="hub-columns">
+      <section>
+        <h2>Video &amp; dropshipping</h2>
+        <p>
+          Create folders once. Put up to eight clips in <b>%USERPROFILE%\JARVIS-Studio\Input</b>. Optional
+          files include music.mp3, logo.png and captions.srt.
+        </p>
+        <p>
+          Copy products-example.csv from the parent folder into Input as products.csv and replace the sample
+          rows. Use one SKU per product and repeat it to compare suppliers.
+        </p>
+        <div className="hub-actions">
+          {actions.map(([cmd, label]) => (
+            <button key={cmd} disabled={!enabled || busy} onClick={() => void run(cmd)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {!enabled && <p>Start JARVIS Apps or Desktop for local exports.</p>}
+        <p role="status" style={{ overflowWrap: 'anywhere' }}>
+          {status}
+        </p>
+      </section>
+      <section>
+        <h2>What you get</h2>
+        <p>
+          One vertical video using all selected clips and the first product. With only products.csv, Studio
+          builds a silent animated text ad. The sample ignores your files.
+        </p>
+        <p>
+          Every export has its own folder. Open final.mp4, cover.jpg or edit.mlt. Clip projects also include
+          rough-cut.mlt with individual cuts. Video needs FFmpeg and ffprobe.
+        </p>
+        <p>
+          Store drafts include estimated contribution after COD returns, a local preview and Shopify and
+          WooCommerce CSV files for review. Nothing is posted or purchased.
+        </p>
+      </section>
+    </div>
+  )
+}
 export function AppHub({ standalone = false }: { standalone?: boolean }) {
   const d = useRef<HTMLDialogElement>(null)
   const phase = useStore((s) => s.phase)
@@ -421,6 +484,9 @@ export function AppHub({ standalone = false }: { standalone?: boolean }) {
           </div>
           <div hidden={tab !== tabs[3]}>
             <Campaign />
+          </div>
+          <div hidden={tab !== tabs[4]}>
+            <Studio />
           </div>
         </div>
       )}

@@ -1,5 +1,7 @@
 # Growth and business apps
 
+For local video exports and store drafts, open [Studio](STUDIO.md). The Studio tab writes to a dedicated local folder.
+
 On Windows, close any previous local JARVIS session. From the updated project folder run `Start-JARVIS-Apps.cmd`. Node 22.12+ and npm are needed. The first launch installs missing project dependencies. This dashboard works without a chat model, microphone or AI key. Stop it by closing the terminal.
 
 For voice, run `Start-JARVIS-Desktop.cmd` instead and choose **APPS** on the blue HUD. Desktop mode also enables existing desktop commands. In Offline mode the directory and file tools work locally and only the local Ollama report is available. Ordinary builds without a desktop session have report buttons disabled.

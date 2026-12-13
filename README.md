@@ -1,5 +1,9 @@
 # J.A.R.V.I.S.
 
+## Free local Studio
+
+Run `Start-JARVIS-Studio.cmd` or choose **APPS → Studio** to export a vertical MP4, cover, editing projects and dropshipping drafts. [Setup and input formats](docs/STUDIO.md)
+
 On Windows, [opt in to “Wake up, Jarvis” at sign-in](docs/WINDOWS-WAKE.md) to open the HUD with a local wake phrase.
 
 ## Growth and business apps

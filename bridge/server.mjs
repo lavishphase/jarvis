@@ -1,3 +1,4 @@
+import { createStudio } from './studio.mjs'
 import { wakeSession } from './wake-session.mjs'
 import {createServices} from './service-reports.mjs'
 /**
@@ -1173,6 +1174,7 @@ const learning = createLearning({localReply: LOCAL_ONLY ? cloudReply : undefined
 const systemStatus = createSystemStatus()
 const localDocuments = createLocalDocuments({localReply: LOCAL_ONLY ? cloudReply : undefined})
 const footageTools = createFootageTools()
+const studio = createStudio()
 const storeAudit = createStoreAudit({enabled:true})
 const website = LOCAL_ONLY ? {
   handle:async()=>({answer:'Web access is off in JARVIS offline text mode.'}),
@@ -1202,7 +1204,7 @@ wss.on('connection', (socket, request) => {
     })
     if(process.argv.includes('--services')){
       if(!authorizedFace){socket.close(1008);return}
-      attachCloudChat(socket,{servicesOnly:true,services:createServices({offline:LOCAL_ONLY})})
+      attachCloudChat(socket,{servicesOnly:true,studio,services:createServices({offline:LOCAL_ONLY})})
       return
     }
     const desktopEnabled=process.argv.includes('--desktop-control') && authorizedFace
@@ -1237,6 +1239,7 @@ wss.on('connection', (socket, request) => {
     }) : undefined
     attachCloudChat(socket, {
       reply: cloudReply,
+      studio: desktopEnabled || wakeBriefing ? studio : undefined,
       allowApps: LOOPBACK && localFace && process.argv.includes('--local-apps'),
       desktop: createDesktopControl({ enabled: desktopEnabled }),
       windowsApps,

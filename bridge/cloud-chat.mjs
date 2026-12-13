@@ -1,3 +1,4 @@
+import { studioIntent } from './studio.mjs'
 import { reportKeys, serviceIntent } from '../shared/services.mjs'
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -169,7 +170,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, services, servicesOnly=false, learning, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments, systemStatus } = {}) {
+export function attachCloudChat(socket, { reply, studio, services, servicesOnly=false, learning, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments, systemStatus } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -188,6 +189,23 @@ export function attachCloudChat(socket, { reply, services, servicesOnly=false, l
     active = turn
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
+    const action = msg.type === 'lesson' ? null : studioIntent(msg.text)
+    if (action) {
+      const pulse = setInterval(() => emit({type:'studio-progress'}), 15000)
+      try {
+        const {answer} = studio ? await studio(action, turn.signal)
+          : {answer:'Open Start-JARVIS-Apps.cmd or the Desktop launcher to use Studio.'}
+        emit({type:'text',delta:answer})
+        emit({type:'done',text:answer,costUsd:null})
+      } catch (err) {
+        const message = err.code ? 'Check Studio file access and free disk space.' : err.message
+        emit({type:'error',message:'Studio: '+message})
+      } finally {
+        clearInterval(pulse)
+        if(active===turn)active=undefined
+      }
+      return
+    }
     const service = msg.type === 'lesson' ? null : serviceIntent(msg.text)
     if (service || msg.type === 'service') {
       try {

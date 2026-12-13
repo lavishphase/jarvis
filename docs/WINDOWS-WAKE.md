@@ -19,7 +19,8 @@ words cannot execute a command from the listener.
    Personal Desk, not mail, news, or calendar. Use the regular Offline launcher
    for other Personal Desk actions.
 
-The launcher starts with no paid model keys or write access. General chat needs
+The launcher starts without paid model keys or general desktop write access.
+Explicit [Studio](STUDIO.md) commands can create local drafts and media in JARVIS-Studio. General chat needs
 an installed local Ollama model with Ollama cloud features disabled. Browser
 dictation is separate: even without JARVIS cloud keys, your browser may use a
 network speech service, and it may block spoken replies until you interact
