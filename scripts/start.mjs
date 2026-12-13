@@ -111,9 +111,10 @@ process.on('SIGTERM', () => shutdown(0))
 const port = process.env.PORT
 const bridgeEnv = writes ? { JARVIS_ALLOW_WRITES: '1' } : {}
 const offline=process.env.JARVIS_LOCAL_ONLY==='1'
+const wakeHud=offline && process.argv.includes('--wake-hud')
 const faceEnv=offline?{
   VITE_BACKEND:'bridge',VITE_BRIDGE_URL:'ws://localhost:'+(process.env.JARVIS_BRIDGE_PORT??'8787'),
-  VITE_USE_ELEVENLABS:'false',VITE_TTS_ENGINE:'system',VITE_ANTHROPIC_API_KEY:'',VITE_ELEVENLABS_API_KEY:'',
+  VITE_JARVIS_WAKE_HUD:wakeHud?'1':'0',VITE_USE_ELEVENLABS:'false',VITE_TTS_ENGINE:'system',VITE_ANTHROPIC_API_KEY:'',VITE_ELEVENLABS_API_KEY:'',
 }:{}
 if (servicesOnly || desktopControl || process.argv.includes('--cloud')) bridgeEnv.JARVIS_BACKEND = 'cloud'
 const desktopToken = servicesOnly || desktopControl ? randomBytes(24).toString('hex') : ''
@@ -140,7 +141,8 @@ run('bridge', process.execPath, [
 // not need shell:true (which would break the argument handling above).
 run('face', process.execPath, ['node_modules/vite/bin/vite.js', ...(servicesOnly || localApps ? ['--host', 'localhost', '--port', '5173', '--strictPort'] : []), ...(process.argv.includes('--open') ? ['--open'] : [])], '35', { ...faceEnv,VITE_JARVIS_DESKTOP_TOKEN: desktopToken, VITE_JARVIS_OFFLINE:offline?'1':'0', VITE_JARVIS_APPS:servicesOnly?'1':'0' })
 
-if (!servicesOnly) console.log(
+if (wakeHud) console.log('Wake mode opens the HUD. Browser microphone permission is separate.')
+else if (!servicesOnly) console.log(
   '\nWhen it says the dev server is ready, open the URL it prints in Chrome,\n' +
     'click INITIALISE, and say "Hey Jarvis". Ctrl-C stops everything.\n',
 )
