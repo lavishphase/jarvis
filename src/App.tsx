@@ -337,7 +337,7 @@ export default function App() {
 
   // -- power on -------------------------------------------------------------
 
-  const powerOn = async () => {
+  const powerOn = async (quiet = false) => {
     // The ignition button and the space bar can both land here, and the phase
     // only moves after the first await — so without this a double press boots
     // twice, arming two voice loops and two download polls.
@@ -345,7 +345,7 @@ export default function App() {
     booting.current = true
 
     try {
-      await ignite()
+      await ignite(quiet)
     } catch (err) {
       // The guard must not outlive a failed boot. Audio unlock can be refused,
       // the microphone prompt dismissed, the bridge unreachable at the wrong
@@ -365,18 +365,17 @@ export default function App() {
     }
   }
 
-  const ignite = async () => {
+  const ignite = async (quiet: boolean) => {
     const s = store.getState()
 
-    // Must happen inside the click handler — browsers won't start an
-    // AudioContext or speech synthesis without a user gesture.
-    await sfx.unlockAudio()
-    sfx.play('boot')
-    // The score. Must be started from inside this click handler for the same
-    // reason as the rest of the audio.
-    music.enable()
-    music.playBoot()
-    music.startAmbient()
+    // An OS wake phrase is not a browser click. Do not wait on autoplay.
+    if (!quiet) {
+      await sfx.unlockAudio()
+      sfx.play('boot')
+      music.enable()
+      music.playBoot()
+      music.startAmbient()
+    }
 
     s.setPhase('boot')
 
@@ -510,7 +509,7 @@ export default function App() {
     // status bar, rings, suit schematic, reactor power-up — before the live
     // interface takes over. Kept a touch under the boot cue so the music is
     // still rising as the reactor lands.
-    await new Promise((r) => setTimeout(r, 9200)) // boot sequence
+    if (!quiet) await new Promise((r) => setTimeout(r, 9200)) // boot sequence
     await warming
     store.getState().setConnected(connectedLabels())
 
@@ -546,7 +545,17 @@ export default function App() {
     })
 
     store.getState().setPhase('dormant')
+    if (quiet) listen(AWAIT_SPEECH_MS)
   }
+
+  const voiceLaunched = import.meta.env.VITE_JARVIS_WAKE_HUD === '1'
+  useEffect(() => {
+    if (!voiceLaunched) return
+    // Run once after mounting; StrictMode can cancel the first test mount.
+    const start = window.setTimeout(() => void powerOn(true), 0)
+    return () => window.clearTimeout(start)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voiceLaunched])
 
   // -- clap to start --------------------------------------------------------
 
@@ -563,7 +572,7 @@ export default function App() {
    * about a feature nobody asked for would be worse than quietly doing without.
    */
   useEffect(() => {
-    if (phase !== 'offline') return
+    if (phase !== 'offline' || voiceLaunched) return
     let live: { stop: () => void } | null = null
     let gone = false
     void listenForClap(() => {
@@ -577,7 +586,7 @@ export default function App() {
       live?.stop()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase])
+  }, [phase, voiceLaunched])
 
   // -- level pump + keys ----------------------------------------------------
 

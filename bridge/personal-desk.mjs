@@ -30,7 +30,7 @@ export function personalDeskIntent(input) {
     const match = text.match(pattern)
     if (match) return kind + ' add: ' + match[1]
   }
-  if (/^(?:aaj ke kaam|aaj ka plan)$/i.test(text)) return 'today'
+  if (/^(?:aaj ke kaam|aaj ka plan|aaj ka (?:kya update hai|update kya hai|update)|what(?:'s| is) (?:the )?update for today)[?.!]*$/i.test(text)) return 'today'
   return null
 }
 

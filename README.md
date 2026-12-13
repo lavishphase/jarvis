@@ -1,5 +1,7 @@
 # J.A.R.V.I.S.
 
+On Windows, [opt in to “Wake up, Jarvis” at sign-in](docs/WINDOWS-WAKE.md) to open the HUD with a local wake phrase.
+
 ## Growth and business apps
 
 Run `Start-JARVIS-Apps.cmd` for a standalone dashboard or open **APPS** in Desktop mode. Browse 166 entries, use six CSV analysis modes, estimate COD returns and build campaign links. See [Apps and optional report setup](docs/APPS.md) for the 23 read-only report adapters.
