@@ -6,8 +6,8 @@ desktop recognizer, not sent to JARVIS, an AI model, or a server. No audio files
 or transcripts are kept by the listener. The phrase opens the blue HUD; trailing
 words cannot execute a command from the listener.
 
-1. In the JARVIS checkout, install dependencies once with `npm ci` on Node.js
-   22.12+. Make sure Windows has a desktop English speech recognizer installed
+1. In the JARVIS checkout, use Node.js 22.12+ with npm. The enable script
+   runs `npm ci` if Vite is missing. Make sure Windows has a desktop English speech recognizer installed
    and your default microphone works for desktop apps. Microsoft Edge or
    Chrome as your default browser is recommended.
 2. Run `Enable-JARVIS-Wake.cmd` and type `YES`. Find **JARVIS Wake** in the
@@ -32,9 +32,13 @@ closes the tray listener without removing startup. To remove startup and stop
 the listener, choose **Disable sign-in wake** or run `Disable-JARVIS-Wake.cmd`.
 These controls do not close an already-open HUD or control the browser's own
 microphone; close that tab to stop its voice loop. No second HUD is opened
-while the wake-launched server runs. To arm another wake in the same session,
-close that HUD and stop its minimized JARVIS terminal with Ctrl+C, then choose
-**Resume microphone** in the tray. Close other JARVIS instances before waking
+while the wake-launched server runs. After the HUD connects, close its tab or say
+**Jarvis, go to sleep** while listening. If the browser refuses to close the
+tab, a static resting page replaces the HUD. Eight seconds after the last connected
+HUD disconnects, the launcher stops both servers and resumes local wake recognition.
+Refreshing within that window keeps the session alive. If the HUD never connected,
+stop its minimized terminal with Ctrl+C and choose **Resume microphone** in the tray.
+Close other JARVIS instances before waking
 to avoid ports 5173/8787 being occupied.
 
 ## Real Windows acceptance check

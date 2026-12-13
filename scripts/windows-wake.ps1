@@ -198,7 +198,8 @@ $timer.add_Tick({
         $code = $script:launcher.ExitCode
         $script:launcher.Dispose()
         $script:launcher = $null
-        if ($code -eq 0) { Wake-Status 'Paused; resume when ready' }
+        if ($code -eq 42) { Resume-Listening }
+        elseif ($code -eq 0) { Wake-Status 'Paused; resume when ready' }
         else {
             Wake-Status 'HUD stopped; check ports and setup'
             $tray.ShowBalloonTip(4000, 'JARVIS Wake', 'HUD could not start. Close any other JARVIS instance, then resume from the tray.', [Windows.Forms.ToolTipIcon]::Warning)

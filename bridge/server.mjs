@@ -1,3 +1,4 @@
+import { wakeSession } from './wake-session.mjs'
 import {createServices} from './service-reports.mjs'
 /**
  * JARVIS local bridge.
@@ -1185,6 +1186,10 @@ const instagram = CLOUD ? createInstagramWorkflow({
   reply:cloudReply,editOutput:mediaEditor.output,renderGraphic:renderGraphicReel,
   zone:process.env.JARVIS_INSTAGRAM_TIMEZONE,
 }) : null
+// Exit 42 asks the Windows tray to resume the native wake microphone.
+const trackWakeHud = LOCAL_ONLY && process.argv.includes('--wake-hud')
+  ? wakeSession(() => process.exit(42))
+  : null
 wss.on('connection', (socket, request) => {
   if (CLOUD) {
     socket.send(JSON.stringify({ type: 'ready', servers: [] }))
@@ -1201,7 +1206,8 @@ wss.on('connection', (socket, request) => {
       return
     }
     const desktopEnabled=process.argv.includes('--desktop-control') && authorizedFace
-    const wakeBriefing = LOCAL_ONLY && process.argv.includes('--wake-hud') && authorizedFace
+    if (authorizedFace) trackWakeHud?.(socket)
+    const wakeBriefing = trackWakeHud && authorizedFace
       ? (command, signal) => command === 'today'
         ? personalDesk(command, signal)
         : { answer: 'Wake mode can read today’s briefing. Use Start-JARVIS-Offline.cmd for other desk actions.' }

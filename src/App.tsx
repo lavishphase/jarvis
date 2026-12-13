@@ -128,6 +128,14 @@ export default function App() {
   // -- one turn -------------------------------------------------------------
 
   const respond = async (said: string): Promise<void> => {
+    if (voiceLaunched && /^(?:(?:jarvis|जार्विस)[, ]+)?(?:go to sleep|so jao|सो जाओ)(?:[, ]+(?:jarvis|जार्विस))?[.!?।]*$/i.test(said.trim())) {
+      goDormant()
+      // Browsers can refuse window.close(). Navigating away also releases
+      // the microphone and closes this HUD's authenticated socket.
+      window.setTimeout(() => window.location.replace('/wake-rest.html'), 350)
+      window.close()
+      return
+    }
     const mine = ++turn.current
     const stale = () => mine !== turn.current
 

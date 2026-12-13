@@ -22,3 +22,28 @@ test('Windows PowerShell parses and compiles the wake helper without opening a m
     assert.equal(r.status, 0, r.stderr)
     assert.match(r.stdout, /microphone not opened/)
   })
+
+import { EventEmitter } from 'node:events'
+import { wakeSession } from '../bridge/wake-session.mjs'
+
+test('wake listener resumes only after the last HUD leaves, allowing reloads', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let calls = 0
+  const track = wakeSession(() => calls++)
+  const first = new EventEmitter()
+  const second = new EventEmitter()
+  track(first)
+  track(second)
+  first.emit('close')
+  t.mock.timers.tick(10000)
+  assert.equal(calls, 0)
+  second.emit('close')
+  t.mock.timers.tick(7900)
+  const reload = new EventEmitter()
+  track(reload)
+  t.mock.timers.tick(8000)
+  assert.equal(calls, 0)
+  reload.emit('close')
+  t.mock.timers.tick(8000)
+  assert.equal(calls, 1)
+})
