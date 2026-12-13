@@ -117,8 +117,8 @@ const faceEnv=offline?{
   VITE_JARVIS_WAKE_HUD:wakeHud?'1':'0',VITE_USE_ELEVENLABS:'false',VITE_TTS_ENGINE:'system',VITE_ANTHROPIC_API_KEY:'',VITE_ELEVENLABS_API_KEY:'',
 }:{}
 if (servicesOnly || desktopControl || process.argv.includes('--cloud')) bridgeEnv.JARVIS_BACKEND = 'cloud'
-const desktopToken = servicesOnly || desktopControl ? randomBytes(24).toString('hex') : ''
-if (servicesOnly || desktopControl) {
+const desktopToken = servicesOnly || desktopControl || wakeHud ? randomBytes(24).toString('hex') : ''
+if (servicesOnly || desktopControl || wakeHud) {
   bridgeEnv.JARVIS_BRIDGE_HOST = '127.0.0.1'
   bridgeEnv.JARVIS_DESKTOP_TOKEN = desktopToken
 }
@@ -136,6 +136,7 @@ run('bridge', process.execPath, [
   ...(servicesOnly ? ['--services'] : []),
   ...(localApps ? ['--local-apps'] : []),
   ...(desktopControl ? ['--desktop-control'] : []),
+  ...(wakeHud ? ['--wake-hud'] : []),
 ], '36', bridgeEnv)
 // npm is a shell script on most systems; call the vite binary directly so we do
 // not need shell:true (which would break the argument handling above).

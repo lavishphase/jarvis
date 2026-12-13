@@ -1201,6 +1201,11 @@ wss.on('connection', (socket, request) => {
       return
     }
     const desktopEnabled=process.argv.includes('--desktop-control') && authorizedFace
+    const wakeBriefing = LOCAL_ONLY && process.argv.includes('--wake-hud') && authorizedFace
+      ? (command, signal) => command === 'today'
+        ? personalDesk(command, signal)
+        : { answer: 'Wake mode can read today’s briefing. Use Start-JARVIS-Offline.cmd for other desk actions.' }
+      : undefined
     if (desktopEnabled) {
       const showPanel = (panel) => {
         if (socket.readyState === socket.OPEN) socket.send(JSON.stringify({ type: 'panel', panel }))
@@ -1234,7 +1239,7 @@ wss.on('connection', (socket, request) => {
       learning: desktopEnabled ? learning.forConnection(managedTask) : undefined,
       systemStatus: desktopEnabled ? systemStatus : undefined,
       localDocuments: desktopEnabled ? localDocuments : undefined,
-      personalDesk: desktopEnabled ? personalDesk : undefined,
+      personalDesk: desktopEnabled ? personalDesk : wakeBriefing,
       footageTools: desktopEnabled ? footageTools : undefined,
       website: desktopEnabled ? website.handle : undefined,
       instagram: desktopEnabled ? instagram.handle : undefined,

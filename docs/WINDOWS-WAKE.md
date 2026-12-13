@@ -16,7 +16,8 @@ words cannot execute a command from the listener.
    and starts one local HUD. The browser may ask for its own microphone
    permission on first use. Wait for the HUD to show it is listening before
    speaking a second request; “Aaj ka kya update hai?” reads today's local
-   Personal Desk, not mail, news, or calendar.
+   Personal Desk, not mail, news, or calendar. Use the regular Offline launcher
+   for other Personal Desk actions.
 
 The launcher starts with no paid model keys or write access. General chat needs
 an installed local Ollama model with Ollama cloud features disabled. Browser
