@@ -1,3 +1,4 @@
+import { MissionControl } from './MissionControl'
 import { useRef, useState } from 'react'
 import { services, reportInfo, searchServices, type Service } from '../../shared/services.mjs'
 import { analyse, samples, codEstimate, readTable, type Analysis } from '../../shared/service-analysis.mjs'
@@ -8,7 +9,7 @@ import './app-hub.css'
 const groups = [...new Set<string>(services.map((s: { group: string }) => s.group))]
 const offline = import.meta.env.VITE_JARVIS_OFFLINE === '1'
 const enabled = Boolean(import.meta.env.VITE_JARVIS_DESKTOP_TOKEN)
-const tabs = ['Directory', 'CSV reports', 'COD calculator', 'Campaign links', 'Studio']
+const tabs = ['Directory', 'CSV reports', 'COD calculator', 'Campaign links', 'Studio', 'Missions']
 function download(name: string, text: string) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
@@ -453,7 +454,9 @@ function Studio() {
 export function AppHub({ standalone = false }: { standalone?: boolean }) {
   const d = useRef<HTMLDialogElement>(null)
   const phase = useStore((s) => s.phase)
-  const [tab, choose] = useState(tabs[0])
+  const [tab, choose] = useState(
+    standalone && import.meta.env.VITE_JARVIS_MISSIONS === '1' ? tabs[5] : tabs[0],
+  )
   const [open, setOpen] = useState(standalone)
   const content = (
     <>
@@ -473,6 +476,7 @@ export function AppHub({ standalone = false }: { standalone?: boolean }) {
       </nav>
       {open && (
         <div className="hub-body">
+          {tab === tabs[5] && <MissionControl />}
           <div hidden={tab !== tabs[0]}>
             <Directory />
           </div>

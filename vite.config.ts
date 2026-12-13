@@ -1,3 +1,4 @@
+import { recipes } from './public/flows.mjs'
 import { tools } from './public/toolkit.mjs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -6,6 +7,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   define: {
+    __JARVIS_RECIPES__: JSON.stringify(recipes),
     __JARVIS_COMMANDS__: JSON.stringify(
       Array.from(tools.values(), ({ name, group, example }) => [
         group + ' / ' + name,

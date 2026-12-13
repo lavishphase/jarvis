@@ -1,3 +1,4 @@
+import { createMissions } from './missions.mjs'
 import { withBriefing } from './briefing.mjs'
 import { streamVitals } from './system-status.mjs'
 import { createStudio } from './studio.mjs'
@@ -1130,7 +1131,7 @@ if (!LOOPBACK) {
 console.log(
   `[jarvis] speech ${elevenKey() ? 'via ElevenLabs (key from MCP config)' : 'using browser fallback voice'}`,
 )
-console.log(process.argv.includes('--services') ? '[jarvis] Apps only · read-only reports, no AI chat' : LOCAL_ONLY ? '[jarvis] AI: local Ollama only; no cloud fallback' : CLOUD ? '[jarvis] AI: Gemini first, Groq fallback; no Claude login' : `[jarvis] model ${MODEL} · effort ${EFFORT}`)
+console.log(process.argv.includes('--services') ? '[jarvis] Apps · reports, Studio and local missions' : LOCAL_ONLY ? '[jarvis] AI: local Ollama only; no cloud fallback' : CLOUD ? '[jarvis] AI: Gemini first, Groq fallback; no Claude login' : `[jarvis] model ${MODEL} · effort ${EFFORT}`)
 console.log(
   `[jarvis] MCP servers from config: ${Object.keys(MCP_SERVERS).join(', ') || 'none'}` +
     (ACCOUNT_CONNECTORS ? ' · account connectors ON' : ' · account connectors off'),
@@ -1177,6 +1178,7 @@ const systemStatus = createSystemStatus()
 const localDocuments = createLocalDocuments({localReply: LOCAL_ONLY ? cloudReply : undefined})
 const footageTools = createFootageTools()
 const studio = createStudio()
+const missions = createMissions()
 const storeAudit = createStoreAudit({enabled:true})
 const website = LOCAL_ONLY ? {
   handle:async()=>({answer:'Web access is off in JARVIS offline text mode.'}),
@@ -1210,7 +1212,7 @@ wss.on('connection', (socket, request) => {
     }
     if(process.argv.includes('--services')){
       if(!authorizedFace){socket.close(1008);return}
-      attachCloudChat(socket,{servicesOnly:true,studio,services:createServices({offline:LOCAL_ONLY})})
+      attachCloudChat(socket,{servicesOnly:true,studio,missions,services:createServices({offline:LOCAL_ONLY})})
       return
     }
     const desktopEnabled=process.argv.includes('--desktop-control') && authorizedFace
@@ -1245,6 +1247,7 @@ wss.on('connection', (socket, request) => {
     }) : undefined
     attachCloudChat(socket, {
       reply: cloudReply,
+      missions: desktopEnabled || wakeBriefing ? missions : undefined,
       studio: desktopEnabled || wakeBriefing ? studio : undefined,
       allowApps: LOOPBACK && localFace && process.argv.includes('--local-apps'),
       desktop: createDesktopControl({ enabled: desktopEnabled }),

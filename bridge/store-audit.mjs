@@ -257,3 +257,13 @@ export function createStoreAudit({ enabled = false, inboxRoot = join(homedir(), 
       ]) }
   }
 }
+
+export function dailyOrders(source,day){
+ const result=audit(source)
+ const [, ...orders]=csvRows(source)
+ const current=orders.filter(row=>row[1]===day)
+ const full=reportOf(result)
+ if(!current.length)return {full,summary:'No orders dated '+day+'. See the full CSV audit.'}
+ const subset=audit([COLUMNS,...current].map(row=>row.map(s=>'"'+s.replaceAll('"','""')+'"').join(',')).join('\n'))
+ return {full,summary:day+' · '+subset.total.count+' orders · received '+inr(subset.total.received)+' · costs '+inr(subset.total.costs)+' · contribution '+inr(subset.total.contribution)+' · pending '+subset.fulfillment.pending.count}
+}

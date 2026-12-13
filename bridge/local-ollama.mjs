@@ -32,7 +32,7 @@ function offlineMessages(history) {
 // This bridge contacts only the loopback daemon and never falls back to the
 // cloud. Run the daemon with Ollama cloud features disabled (OLLAMA_NO_CLOUD=1)
 // to prevent the daemon itself from sending requests off-device.
-export function makeOllamaReply({ model, request = fetch, timeoutMs = 90_000 } = {}) {
+export function makeOllamaReply({ model, request = fetch, timeoutMs = 90_000, image } = {}) {
   return async (history, signal = new AbortController().signal, onDelta = () => {}) => {
     signal.throwIfAborted()
     const deadline = AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)])
@@ -40,9 +40,14 @@ export function makeOllamaReply({ model, request = fetch, timeoutMs = 90_000 } =
     let done = false
     let capped = false
     try {
+      const messages=offlineMessages(history)
+      if(image){
+        if(!Buffer.isBuffer(image)||image.length>4000000||messages.at(-1)?.role!=='user')throw new OllamaFailure('Invalid local image.')
+        messages.at(-1).images=[image.toString('base64')]
+      }
       const response = await request(endpoint, {
         method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: localModel(model), messages: offlineMessages(history), stream: true,
+        body: JSON.stringify({ model: localModel(model), messages, stream: true,
           options: { num_predict: 2048 } }),
         signal: deadline,
       })

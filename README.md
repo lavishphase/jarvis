@@ -1,5 +1,9 @@
 # J.A.R.V.I.S.
 
+## Autonomous Mission Mode
+
+Run `Start-JARVIS-Missions.cmd` or select **APPS → Missions**. Try **Sample business** with a ₹2,000 budget. See the [setup, examples and 60-feature coverage table](docs/MISSIONS.md).
+
 ## Commands and daily briefing
 
 Open `Start-JARVIS-Offline.cmd` or `Start-JARVIS-Desktop.cmd` and press **Ctrl+K** before or after voice startup. Search by tool name, category or example. Pick a suggestion, edit its input and press Enter to run. Try `tool quadratic 1 -5 6` or `Aaj ka kya update hai?`. The briefing combines due tasks, CPU, memory, disk and the latest local Studio export. Generic questions use the configured model. Connected account reports need their own credentials.

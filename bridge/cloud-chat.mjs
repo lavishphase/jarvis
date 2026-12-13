@@ -1,3 +1,4 @@
+import { missionIntent } from './missions.mjs'
 import { studioIntent } from './studio.mjs'
 import { reportKeys, serviceIntent } from '../shared/services.mjs'
 import { spawn } from 'node:child_process'
@@ -43,7 +44,7 @@ export function loadCloudKeys(path = '.env.local', env = process.env) {
   if (env.JARVIS_YOUTUBE_ACCESS_TOKEN === undefined && typeof values.JARVIS_YOUTUBE_ACCESS_TOKEN === 'string') {
     env.JARVIS_YOUTUBE_ACCESS_TOKEN = values.JARVIS_YOUTUBE_ACCESS_TOKEN
   }
-  for (const key of [...reportKeys,'JARVIS_INSTAGRAM_PAGE_TOKEN','JARVIS_INSTAGRAM_API_VERSION','JARVIS_INSTAGRAM_TIMEZONE','VIDIQ_API_KEY','JARVIS_OLLAMA_MODEL']) {
+  for (const key of [...reportKeys,'JARVIS_INSTAGRAM_PAGE_TOKEN','JARVIS_INSTAGRAM_API_VERSION','JARVIS_INSTAGRAM_TIMEZONE','VIDIQ_API_KEY','JARVIS_OLLAMA_MODEL','JARVIS_REVIEW_MODEL','JARVIS_VISION_MODEL']) {
     if (env[key] === undefined && typeof values[key] === 'string') env[key] = values[key]
   }
 }
@@ -170,7 +171,7 @@ export function launchLocalApp(app, { platform = process.platform, env = process
   })
 }
 
-export function attachCloudChat(socket, { reply, studio, services, servicesOnly=false, learning, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments, systemStatus } = {}) {
+export function attachCloudChat(socket, { reply, missions, studio, services, servicesOnly=false, learning, allowApps = false, launch = launchLocalApp, desktop, workflows, editor, windowsApps, instagram, storeAudit, socialSeo, website, taskWorkbench, personalDesk, footageTools, localDocuments, systemStatus } = {}) {
   const history = []
   let active
   const send = (message) => {
@@ -189,6 +190,16 @@ export function attachCloudChat(socket, { reply, studio, services, servicesOnly=
     active = turn
     const ask = typeof msg.id === 'string' ? msg.id : null
     const emit = (value) => { if (active === turn && !turn.signal.aborted) send({ ...value, ask }) }
+    const mission = msg.type === 'lesson' ? null : missionIntent(msg.text)
+    if (mission) {
+      try {
+        const result = missions ? await missions(mission) : {answer:'Open Apps, Desktop or Offline mode for Mission Control.'}
+        emit({type:'text',delta:result.answer})
+        emit({type:'done',text:result.answer,costUsd:null})
+      } catch { emit({type:'error',message:'Mission unavailable. Check the local output directory.'}) }
+      finally { if(active===turn)active=undefined }
+      return
+    }
     const action = msg.type === 'lesson' ? null : studioIntent(msg.text)
     if (action) {
       const pulse = setInterval(() => emit({type:'studio-progress'}), 15000)

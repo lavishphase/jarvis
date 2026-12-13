@@ -1,0 +1,91 @@
+.mission-job {
+  padding: 16px 0;
+  border-bottom: 1px solid #1c4564;
+}
+.mission-job summary {
+  cursor: pointer;
+  color: #b4f3ff;
+}
+.mission-job p {
+  white-space: pre-wrap;
+}
+.hub .mission-result {
+  white-space: pre-wrap;
+  max-height: 38vh;
+  overflow: auto;
+  word-break: break-word;
+  color: #b5f6ff;
+}
+.hub .mission-lab {
+  margin-top: 18px;
+}
+.hub .mission-lab textarea {
+  min-height: 125px;
+}
+.mission-map {
+  perspective: 600px;
+  overflow: hidden;
+  min-height: 240px;
+  background: radial-gradient(#063967, #051226);
+  position: relative;
+}
+.mission-map div {
+  transform-style: preserve-3d;
+  position: absolute;
+  inset: 0;
+  animation: mission-spin 35s linear infinite;
+}
+.mission-map span {
+  position: absolute;
+  top: 44%;
+  left: 35%;
+  width: 30%;
+  text-align: center;
+  font: 12px monospace;
+  border: 1px solid #00acde;
+  color: white;
+  padding: 8px;
+  background: #053050;
+}
+.mission-map:hover div {
+  animation-play-state: paused;
+}
+@keyframes mission-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission-map div {
+    animation: none;
+  }
+}
+.mission-avatar {
+  width: 150px;
+  height: 180px;
+  margin: 24px auto;
+  border: 2px solid #56f8ff;
+  border-radius: 42% 42% 50% 50%;
+  background:
+    radial-gradient(ellipse at 30% 38%, #9ff 0 5%, transparent 6%),
+    radial-gradient(ellipse at 70% 38%, #9ff 0 5%, transparent 6%), radial-gradient(#155086, #031228);
+  box-shadow: 0 0 30px #11eaff33;
+  display: grid;
+  place-items: center;
+}
+.mission-avatar i {
+  display: block;
+  margin-top: 80px;
+  width: 54px;
+  height: 3px;
+  background: #9ff;
+  border-radius: 50%;
+}
+.mission-avatar.talking i {
+  animation: mouth 0.23s alternate infinite;
+}
+@keyframes mouth {
+  to {
+    transform: scaleY(6);
+  }
+}

@@ -6,6 +6,12 @@ import './commands.css'
 
 declare const __JARVIS_COMMANDS__: string[][]
 const entries = [
+  ['Mission status','mission list'],
+  ['Mission demo','mission demo 2000'],
+  ['Business mission','mission dropshipping 2000'],
+  ['Plan a mission','mission plan '],
+  ['Generate shorts','mission shorts 3'],
+  ['Local health checks','mission doctor'],
   ['Daily briefing', 'Aaj ka kya update hai?'],
   ['Open tasks', 'desk list todo'],
   ['Task summary', 'desk report'],
