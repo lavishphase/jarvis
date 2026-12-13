@@ -1,5 +1,9 @@
 # J.A.R.V.I.S.
 
+## Reactor interface
+
+Use `Start-JARVIS-Desktop.cmd` or `Start-JARVIS-Offline.cmd` for the blue triangular reactor and live local CPU, memory and home drive readings. Click the core or press Space to start. The ring opens Apps, Voice and Learn. Choose **3D View** to return to the original scene. The browser remembers your selection. Dashes indicate missing readings.
+
 ## Free local Studio
 
 Run `Start-JARVIS-Studio.cmd` or choose **APPS → Studio** to export a vertical MP4, cover, editing projects and dropshipping drafts. [Setup and input formats](docs/STUDIO.md)

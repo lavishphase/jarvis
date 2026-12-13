@@ -1,8 +1,9 @@
+import { Reactor } from './ui/Reactor'
 import { AppHub } from './ui/AppHub'
 import { LearningPanel } from './ui/LearningPanel'
 import { VoicePanel } from './ui/VoicePanel'
 import { speechProfile, voiceAction, saveSpeech, hindiShortcut } from './lib/speechProfile'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Scene } from './scene/Scene'
 import { Hud } from './ui/Hud'
 import { Boot } from './ui/Boot'
@@ -74,6 +75,13 @@ const BARE_NAME = new RegExp(`^(?:hey|hi|ok|okay|yo)?\\s*${NAME}[\\s,.!?]*$`, 'i
 const LEADING_NAME = new RegExp(`^(?:hey|hi|ok|okay|yo)?\\s*${NAME}\\b[\\s,.:!?-]*`, 'i')
 
 export default function App() {
+  const [classic, setClassic] = useState(() => {
+    try { return localStorage.getItem('jarvis.layout') === 'classic' } catch { return false }
+  })
+  function changeLayout() {
+    try { localStorage.setItem('jarvis.layout', classic ? 'reactor' : 'classic') } catch { /* session only */ }
+    setClassic(!classic)
+  }
   const store = useStore
   const phase = useStore((s) => s.phase)
   const history = useRef<Msg[]>([])
@@ -617,7 +625,7 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       if(document.querySelector('.voice-panel[open]'))return
       const tag = (e.target as HTMLElement)?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement)?.closest('.voice-access, .learn-access, .apps-access')) return
+      if ((tag === 'BUTTON' && e.code === 'Space') || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement)?.closest('.voice-access, .learn-access, .apps-access')) return
 
       // V auditions the next matching voice installed on this machine. Which
       // ones exist varies per Mac, so hearing them beats trusting a ranking.
@@ -736,14 +744,19 @@ export default function App() {
 
   return (
     <>
-      <Scene />
+      {classic ? <Scene /> : <Reactor onTalk={()=>{
+        if (phase==='offline') void powerOn()
+        else if (phase==='dormant') onWake('')
+        else if (phase!=='boot') { onSpeechStart(); listen(AWAIT_SPEECH_MS) }
+      }} />}
+      <button className="layout-switch" onClick={changeLayout}>{classic?'REACTOR':'3D VIEW'}</button>
       <Hud />
       <VoicePanel />
       <LearningPanel />
       <AppHub />
       <Boot />
       <Diagnostics />
-      <Ignition onStart={() => void powerOn()} />
+      {classic && <Ignition onStart={() => void powerOn()} />}
     </>
   )
 }

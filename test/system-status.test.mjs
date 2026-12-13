@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { activityPercent, createSystemStatus, systemStatusIntent } from '../bridge/system-status.mjs'
+import { EventEmitter } from 'node:events'
+import { streamVitals, activityPercent, createSystemStatus, systemStatusIntent } from '../bridge/system-status.mjs'
 
 test('recognizes exact local status requests without matching ordinary discussion', () => {
   assert.equal(systemStatusIntent('Jarvis, PC ka status?'), true)
@@ -35,4 +36,24 @@ test('formats read-only resources and degrades cleanly when drive stats are unav
   assert.match(result.panel.html,/50%.*4\.0 GiB \/ 16\.0 GiB.*1d 1h 1m.*32\.0 GiB \/ 64\.0 GiB/)
   assert.match((await make(async () => {throw Error('statfs')})(signal)).panel.html,/drive available \/ total · unavailable/)
   await assert.rejects(make(async () => ({}))(AbortSignal.abort()),{name:'AbortError'})
+})
+
+test('HUD telemetry is bounded, pauses on backpressure and stops on disconnect', t => {
+  t.mock.timers.enable({apis:['setInterval']})
+  const frames = []
+  const socket = Object.assign(new EventEmitter(), {
+    readyState:1, bufferedAmount:0, send: value => frames.push(JSON.parse(value)),
+  })
+  streamVitals(socket)
+  assert.deepEqual(Object.keys(frames[0]).sort(), ['cores','cpu','ram','storage','type','up'])
+  assert.equal(frames[0].cpu, null)
+  socket.bufferedAmount = 20000
+  t.mock.timers.tick(1000)
+  assert.equal(frames.length,1)
+  socket.bufferedAmount = 0
+  t.mock.timers.tick(1000)
+  assert.equal(frames.length,2)
+  socket.emit('close')
+  t.mock.timers.tick(3000)
+  assert.equal(frames.length,2)
 })

@@ -62,3 +62,27 @@ export function createSystemStatus({readCpu = cpuSnapshot, readTotal = totalmem,
       html:state.map(line => '<p class="hud-note">' + line + '</p>').join('')}}
   }
 }
+
+// Dedicated read-only telemetry socket, separate from conversation timeouts.
+export function streamVitals(socket) {
+  let previous = []
+  let storage = null
+  let tick = 0
+  const sample = () => {
+    if (socket.readyState !== 1 || socket.bufferedAmount > 16384) return
+    if (tick++ % 30 === 0) {
+      statfs(homedir()).then(({blocks,bavail,bsize}) => {
+        storage = blocks > 0 ? [bavail*bsize,blocks*bsize] : null
+      }).catch(() => { storage = null })
+    }
+    const current = cpuSnapshot()
+    socket.send(JSON.stringify({
+      type:'vitals', cpu:activityPercent(previous,current),
+      cores:current.length, ram:[freemem(),totalmem()], storage, up:uptime()
+    }))
+    previous = current
+  }
+  const timer = setInterval(sample, 1000)
+  socket.once('close', () => clearInterval(timer))
+  sample()
+}

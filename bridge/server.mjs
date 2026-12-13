@@ -1,3 +1,4 @@
+import { streamVitals } from './system-status.mjs'
 import { createStudio } from './studio.mjs'
 import { wakeSession } from './wake-session.mjs'
 import {createServices} from './service-reports.mjs'
@@ -1202,6 +1203,10 @@ wss.on('connection', (socket, request) => {
       protocol: socket.protocol, token: process.env.JARVIS_DESKTOP_TOKEN,
       origin: request.headers.origin, loopback: LOOPBACK,
     })
+    if (request.url === '/ws?hud=1') {
+      if (!authorizedFace) return socket.close(1008)
+      return streamVitals(socket)
+    }
     if(process.argv.includes('--services')){
       if(!authorizedFace){socket.close(1008);return}
       attachCloudChat(socket,{servicesOnly:true,studio,services:createServices({offline:LOCAL_ONLY})})
