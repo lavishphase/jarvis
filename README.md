@@ -1,5 +1,9 @@
 # J.A.R.V.I.S.
 
+## Commands and daily briefing
+
+Open `Start-JARVIS-Offline.cmd` or `Start-JARVIS-Desktop.cmd` and press **Ctrl+K** before or after voice startup. Search by tool name, category or example. Pick a suggestion, edit its input and press Enter to run. Try `tool quadratic 1 -5 6` or `Aaj ka kya update hai?`. The briefing combines due tasks, CPU, memory, disk and the latest local Studio export. Generic questions use the configured model. Connected account reports need their own credentials.
+
 ## Reactor interface
 
 Use `Start-JARVIS-Desktop.cmd` or `Start-JARVIS-Offline.cmd` for the blue triangular reactor and live local CPU, memory and home drive readings. Click the core or press Space to start. The ring opens Apps, Voice and Learn. Choose **3D View** to return to the original scene. The browser remembers your selection. Dashes indicate missing readings.

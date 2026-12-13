@@ -1,9 +1,18 @@
+import { tools } from './public/toolkit.mjs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  define: {
+    __JARVIS_COMMANDS__: JSON.stringify(
+      Array.from(tools.values(), ({ name, group, example }) => [
+        group + ' / ' + name,
+        'tool ' + name + ' ' + example,
+      ]),
+    ),
+  },
   server: {
     // Honour PORT so a second instance can run alongside the first. The bridge
     // only accepts sockets from localhost:5173-5199, so stay inside that range

@@ -1,0 +1,75 @@
+.cmd-access {
+  position: fixed;
+  z-index: 21;
+  right: calc(2.3% + 117px);
+  top: 3%;
+  padding: 10px 14px;
+  background: #051d34;
+  border: 1px solid #2688bd;
+  color: #cbf5ff;
+  cursor: pointer;
+  font: 12px monospace;
+  letter-spacing: 0.14em;
+}
+.cmd-access:disabled {
+  opacity: 0.5;
+}
+.cmd-access:hover {
+  background: #12426a;
+}
+.cmd-window.voice-panel {
+  width: min(680px, 95vw);
+  border-radius: 6px;
+}
+.cmd-window form {
+  margin: 12px 0;
+}
+.cmd-window input {
+  min-width: 0;
+  flex: 1;
+}
+.cmd-window a {
+  color: #75eaff;
+}
+.cmd-answer {
+  margin-top: 12px;
+  max-height: 30vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #03121e;
+  padding: 14px;
+  border-left: 2px solid #23bfff;
+}
+.cmd-answer b {
+  display: block;
+  color: #80eaff;
+  margin-bottom: 8px;
+}
+.cmd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 7px;
+  max-height: 30vh;
+  overflow: auto;
+}
+.cmd-grid button {
+  overflow-wrap: anywhere;
+}
+.cmd-grid button + button {
+  margin: 0;
+}
+@media (max-width: 640px), (max-height: 530px) {
+  .cmd-access {
+    right: calc(2.3% + 76px);
+    padding: 7px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+}
+@media (max-width: 390px) {
+  .rt-top strong {
+    font-size: 14px;
+    letter-spacing: 0.12em;
+  }
+}

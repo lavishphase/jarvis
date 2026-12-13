@@ -16,7 +16,7 @@ words cannot execute a command from the listener.
    and starts one local HUD. The browser may ask for its own microphone
    permission on first use. Wait for the HUD to show it is listening before
    speaking a second request; “Aaj ka kya update hai?” reads today's local
-   Personal Desk, not mail, news, or calendar. Use the regular Offline launcher
+   Personal Desk, laptop readings and latest Studio export. Use the regular Offline launcher
    for other Personal Desk actions.
 
 The launcher starts without paid model keys or general desktop write access.

@@ -1,3 +1,4 @@
+import { Commands } from './ui/Commands'
 import { Reactor } from './ui/Reactor'
 import { AppHub } from './ui/AppHub'
 import { LearningPanel } from './ui/LearningPanel'
@@ -592,7 +593,7 @@ export default function App() {
     let live: { stop: () => void } | null = null
     let gone = false
     void listenForClap(() => {
-      if (!gone) void powerOn()
+      if (!gone && !document.querySelector('.voice-panel[open]')) void powerOn()
     }).then((l) => {
       if (gone) l.stop()
       else live = l
@@ -751,6 +752,7 @@ export default function App() {
       }} />}
       <button className="layout-switch" onClick={changeLayout}>{classic?'REACTOR':'3D VIEW'}</button>
       <Hud />
+      <Commands />
       <VoicePanel />
       <LearningPanel />
       <AppHub />

@@ -1,3 +1,4 @@
+import { withBriefing } from './briefing.mjs'
 import { streamVitals } from './system-status.mjs'
 import { createStudio } from './studio.mjs'
 import { wakeSession } from './wake-session.mjs'
@@ -1170,7 +1171,7 @@ const RESULT_FAILURES = {
 }
 
 const mediaEditor = createEditQueue()
-const personalDesk = createPersonalDesk()
+const personalDesk = withBriefing(createPersonalDesk(), createSystemStatus())
 const learning = createLearning({localReply: LOCAL_ONLY ? cloudReply : undefined})
 const systemStatus = createSystemStatus()
 const localDocuments = createLocalDocuments({localReply: LOCAL_ONLY ? cloudReply : undefined})

@@ -58,7 +58,7 @@ export function createSystemStatus({readCpu = cpuSnapshot, readTotal = totalmem,
     } catch { /* some host filesystems do not expose statfs */ }
     state.push('Home drive available / total · ' + diskLabel)
     signal.throwIfAborted()
-    return {answer:'Local system snapshot ready.',panel:{title:'SYSTEM SNAPSHOT',accent:'cyan',anim:'materialise',
+    return {answer:'Local system snapshot ready.',summary:[state[0],state[2],state[4]].join('\n'),panel:{title:'SYSTEM SNAPSHOT',accent:'cyan',anim:'materialise',
       html:state.map(line => '<p class="hud-note">' + line + '</p>').join('')}}
   }
 }
